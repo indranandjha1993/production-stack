@@ -1,5 +1,5 @@
 services:
-  postgres:
+  twenty-postgres:
     image: postgres:16-alpine
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_postgres
     restart: unless-stopped
@@ -22,7 +22,7 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  redis:
+  twenty-redis:
     image: redis:7-alpine
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_redis
     restart: unless-stopped
@@ -53,8 +53,8 @@ services:
     environment:
       - SERVER_URL=https://${TWENTY_SUBDOMAIN}.${DOMAIN_NAME}
       - IS_CONFIG_VARIABLES_IN_DB_ENABLED=true
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      - REDIS_URL=redis://default:${REDIS_PASSWORD}@redis:6379
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@twenty-postgres:5432/${POSTGRES_DB}
+      - REDIS_URL=redis://default:${REDIS_PASSWORD}@twenty-redis:6379
       - APP_SECRET=${APP_SECRET}
       - ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}
       - LOGIN_TOKEN_SECRET=${LOGIN_TOKEN_SECRET}
@@ -72,9 +72,9 @@ services:
       - twenty_data:/app/packages/twenty-server/uploads
       - /etc/localtime:/etc/localtime:ro
     depends_on:
-      postgres:
+      twenty-postgres:
         condition: service_healthy
-      redis:
+      twenty-redis:
         condition: service_healthy
     networks:
       - twenty-internal
@@ -103,3 +103,4 @@ networks:
   traefik-network:
     name: ${TRAEFIK_NETWORK}
     external: true
+

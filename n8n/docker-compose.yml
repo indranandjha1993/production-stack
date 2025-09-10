@@ -1,5 +1,5 @@
 services:
-  postgres:
+  n8n-postgres:
     image: postgres:16-alpine
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_postgres
     restart: unless-stopped
@@ -22,7 +22,7 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  redis:
+  n8n-redis:
     image: redis:7-alpine
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_redis
     restart: unless-stopped
@@ -60,14 +60,14 @@ services:
       - WEBHOOK_URL=https://${N8N_SUBDOMAIN}.${DOMAIN_NAME}
       - N8N_EDITOR_BASE_URL=https://${N8N_SUBDOMAIN}.${DOMAIN_NAME}
       - DB_TYPE=postgresdb
-      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_HOST=n8n-postgres
       - DB_POSTGRESDB_PORT=5432
       - DB_POSTGRESDB_DATABASE=${POSTGRES_DB}
       - DB_POSTGRESDB_USER=${POSTGRES_USER}
       - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
       - DB_POSTGRESDB_SCHEMA=public
       - EXECUTIONS_MODE=queue
-      - QUEUE_BULL_REDIS_HOST=redis
+      - QUEUE_BULL_REDIS_HOST=n8n-redis
       - QUEUE_BULL_REDIS_PORT=6379
       - QUEUE_BULL_REDIS_PASSWORD=${REDIS_PASSWORD}
       - QUEUE_BULL_REDIS_DB=0
@@ -101,9 +101,9 @@ services:
       - ./config:/config:ro
       - /etc/localtime:/etc/localtime:ro
     depends_on:
-      postgres:
+      n8n-postgres:
         condition: service_healthy
-      redis:
+      n8n-redis:
         condition: service_healthy
     networks:
       - n8n-internal
@@ -123,12 +123,12 @@ services:
     command: worker
     environment:
       - DB_TYPE=postgresdb
-      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_HOST=n8n-postgres
       - DB_POSTGRESDB_PORT=5432
       - DB_POSTGRESDB_DATABASE=${POSTGRES_DB}
       - DB_POSTGRESDB_USER=${POSTGRES_USER}
       - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
-      - QUEUE_BULL_REDIS_HOST=redis
+      - QUEUE_BULL_REDIS_HOST=n8n-redis
       - QUEUE_BULL_REDIS_PORT=6379
       - QUEUE_BULL_REDIS_PASSWORD=${REDIS_PASSWORD}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
@@ -141,9 +141,9 @@ services:
       - ./local-files:/files:ro
       - /etc/localtime:/etc/localtime:ro
     depends_on:
-      postgres:
+      n8n-postgres:
         condition: service_healthy
-      redis:
+      n8n-redis:
         condition: service_healthy
     networks:
       - n8n-internal
