@@ -5,6 +5,7 @@ global:
 api:
   dashboard: true
   insecure: false
+
 ping:
   entryPoint: "web"
 
@@ -27,13 +28,13 @@ providers:
     directory: /dynamic
     watch: true
 
-#certificatesResolvers:
-#  letsencrypt:
-#    acme:
-#      email: ${SSL_EMAIL}
-#      storage: /acme/acme.json
-#      httpChallenge:
-#        entryPoint: web
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: indranandjha0@gmail.com
+      storage: /acme/acme.json
+      httpChallenge:
+        entryPoint: web
 
 log:
   level: INFO

@@ -5,17 +5,10 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    command:
-      - "--api.dashboard=true"
-      - "--log.level=DEBUG"
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.websecure.address=:443"
-      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
-      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
-      - "--certificatesresolvers.letsencrypt.acme.email=${SSL_EMAIL}"
-      - "--certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -33,7 +26,7 @@ services:
     networks:
       - traefik-network
     healthcheck:
-      test: ["CMD", "curl", "-fL", "--insecure", "http://localhost:8080/dashboard/"]
+      test: ["CMD", "curl", "-fL", "--insecure", "http://localhost:8080/ping"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -45,7 +38,4 @@ volumes:
 networks:
   traefik-network:
     name: ${TRAEFIK_NETWORK}
-    driver: bridge
-    ipam:
-      config:
-        - subnet: ${INTERNAL_NETWORK_SUBNET}
+    external: true
