@@ -53,7 +53,7 @@ services:
     environment:
       - SERVER_URL=https://${TWENTY_SUBDOMAIN}.${DOMAIN_NAME}
       - IS_CONFIG_VARIABLES_IN_DB_ENABLED=true
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@twenty-postgres:5432/${POSTGRES_DB}
+      
       - REDIS_URL=redis://default:${REDIS_PASSWORD}@twenty-redis:6379
       - APP_SECRET=${APP_SECRET}
       - ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}

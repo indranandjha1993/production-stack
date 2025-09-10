@@ -109,7 +109,8 @@ services:
       - n8n-internal
       - traefik-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5678/healthz || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:5678/healthz || exit 1"]
+      start_period: 600s
       interval: 30s
       timeout: 10s
       retries: 3
