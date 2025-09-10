@@ -1,0 +1,30 @@
+http:
+  middlewares:
+    auth:
+      basicAuth:
+        users:
+          - "${DASHBOARD_AUTH}"
+    
+    secure-headers:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - OPTIONS
+          - PUT
+        accessControlMaxAge: 100
+        hostsProxyHeaders:
+          - "X-Forwarded-Host"
+        referrerPolicy: "same-origin"
+        sslRedirect: true
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+    
+    rate-limit:
+      rateLimit:
+        average: 100
+        period: 1m
+        burst: 200

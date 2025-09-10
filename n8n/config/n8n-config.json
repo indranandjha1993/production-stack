@@ -1,0 +1,25 @@
+{
+  "database": {
+    "type": "postgresdb",
+    "postgresdb": {
+      "host": "postgres",
+      "port": 5432,
+      "database": "n8n_db",
+      "schema": "public"
+    }
+  },
+  "credentials": {
+    "overwrite": {
+      "data": "{\"host\":\"postgres\",\"port\":5432,\"database\":\"n8n_db\"}"
+    }
+  },
+  "executions": {
+    "mode": "queue",
+    "saveDataOnError": "all",
+    "saveDataOnSuccess": "first",
+    "saveDataManualExecutions": true,
+    "pruneData": true,
+    "pruneDataMaxAge": 336,
+    "pruneDataMaxCount": 10000
+  }
+}
