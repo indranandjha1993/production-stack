@@ -3,6 +3,7 @@ set -euo pipefail
 source .env.global
 
 echo "🚀 Deploying production stack..."
+docker network create ${TRAEFIK_NETWORK} || true
 
 docker compose \
   -f traefik/docker-compose.yml \
