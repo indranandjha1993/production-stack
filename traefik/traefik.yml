@@ -4,19 +4,13 @@ global:
 
 api:
   dashboard: true
-  insecure: false
+  insecure: true
 
-ping:
-  entryPoint: "web"
+ping: {}
 
 entryPoints:
   web:
     address: ":80"
-    http:
-      redirections:
-        entrypoint:
-          to: websecure
-          scheme: https
   websecure:
     address: ":443"
 
@@ -37,13 +31,8 @@ certificatesResolvers:
         entryPoint: web
 
 log:
-  level: INFO
+  level: DEBUG
   format: json
 
 accessLog:
   format: json
-
-metrics:
-  prometheus:
-    addEntryPointsLabels: true
-    addServicesLabels: true
