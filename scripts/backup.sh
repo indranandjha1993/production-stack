@@ -1,10 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-# Load environment variables
-source ../.env.global
+# Get script directory and load environment variables
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+source "$PROJECT_DIR/.env.global"
 
-BACKUP_DIR="./backups/$(date +%Y%m%d_%H%M%S)"
+BACKUP_DIR="$PROJECT_DIR/backups/$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 
 echo "🗄️ Starting backup to: $BACKUP_DIR"
@@ -19,14 +21,14 @@ docker exec ${COMPOSE_PROJECT_NAME}_twenty_postgres pg_dump -U twenty_user twent
 
 # Backup n8n data volume
 echo "Backing up n8n data volume..."
-docker run --rm -v ${COMPOSE_PROJECT_NAME}_n8n_data:/data -v "$(pwd)/$BACKUP_DIR:/backup" alpine tar czf /backup/n8n_data.tar.gz -C /data .
+docker run --rm -v ${COMPOSE_PROJECT_NAME}_n8n_data:/data -v "$BACKUP_DIR:/backup" alpine tar czf /backup/n8n_data.tar.gz -C /data .
 
 # Backup Twenty data volume
 echo "Backing up Twenty data volume..."
-docker run --rm -v ${COMPOSE_PROJECT_NAME}_twenty_data:/data -v "$(pwd)/$BACKUP_DIR:/backup" alpine tar czf /backup/twenty_data.tar.gz -C /data .
+docker run --rm -v ${COMPOSE_PROJECT_NAME}_twenty_data:/data -v "$BACKUP_DIR:/backup" alpine tar czf /backup/twenty_data.tar.gz -C /data .
 
 # Clean old backups (keep last 30 days)
-find ./backups -type d -name "20*" -mtime +${BACKUP_RETENTION_DAYS:-30} -exec rm -rf {} + 2>/dev/null || true
+find "$PROJECT_DIR/backups" -type d -name "20*" -mtime +${BACKUP_RETENTION_DAYS:-30} -exec rm -rf {} + 2>/dev/null || true
 
 echo "✅ Backup completed: $BACKUP_DIR"
 echo "📊 Backup contents:"

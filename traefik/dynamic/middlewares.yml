@@ -3,7 +3,7 @@ http:
     auth:
       basicAuth:
         users:
-          - "${DASHBOARD_AUTH}"
+          - "admin:$2y$05$aaM5yS4HoBKabghUjIBcTeO4h3YxhqWi9KhJd0SG/y/QXWUuGeSIu"
     
     secure-headers:
       headers:
@@ -11,6 +11,7 @@ http:
           - GET
           - OPTIONS
           - PUT
+          - POST
         accessControlMaxAge: 100
         hostsProxyHeaders:
           - "X-Forwarded-Host"
@@ -22,6 +23,13 @@ http:
         forceSTSHeader: true
         contentTypeNosniff: true
         browserXssFilter: true
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
+        customResponseHeaders:
+          Strict-Transport-Security: "max-age=31536000; includeSubDomains; preload"
+          X-Content-Type-Options: "nosniff"
+          X-Frame-Options: "DENY"
+          X-XSS-Protection: "1; mode=block"
     
     rate-limit:
       rateLimit:

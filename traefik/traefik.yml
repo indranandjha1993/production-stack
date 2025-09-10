@@ -4,13 +4,18 @@ global:
 
 api:
   dashboard: true
-  insecure: true
+  insecure: false
 
 ping: {}
 
 entryPoints:
   web:
     address: ":80"
+    http:
+      redirections:
+        entrypoint:
+          to: websecure
+          scheme: https
   websecure:
     address: ":443"
 
@@ -26,7 +31,7 @@ certificatesResolvers:
   letsencrypt:
     acme:
       email: indranandjha0@gmail.com
-      storage: /acme/acme.json
+      storage: /certs/acme.json
       httpChallenge:
         entryPoint: web
 
