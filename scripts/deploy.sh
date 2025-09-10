@@ -4,17 +4,15 @@ source .env.global
 
 echo "🚀 Deploying production stack..."
 
-# Deploy in order
-echo "📡 Starting Traefik..."
-cd traefik && docker compose --env-file ./.env --env-file ../.env.global up -d --remove-orphans
-sleep 10
-
-echo "🤖 Starting n8n..."
-cd ../n8n && docker compose --env-file ./.env --env-file ../.env.global up -d --remove-orphans
-sleep 10
-
-echo "📊 Starting Twenty CRM..."
-cd ../twenty && docker compose --env-file ./.env --env-file ../.env.global up -d --remove-orphans
+docker compose \
+  -f traefik/docker-compose.yml \
+  -f n8n/docker-compose.yml \
+  -f twenty/docker-compose.yml \
+  --env-file .env.global \
+  --env-file traefik/.env \
+  --env-file n8n/.env \
+  --env-file twenty/.env \
+  up -d --remove-orphans
 
 echo "✅ Deployment complete!"
 echo "🌐 Services available at:"
