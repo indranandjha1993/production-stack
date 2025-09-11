@@ -23,18 +23,15 @@ warning() { echo -e "${YELLOW}[WARNING]${NC} $1"; }
 cd "$(dirname "$0")/.."
 
 # Check environment files
-ENV_FILES=(".env.global" ".env.database" ".env.traefik" ".env.n8n" ".env.twenty")
-for env_file in "${ENV_FILES[@]}"; do
-    if [[ ! -f "$env_file" ]]; then
-        error "Environment file $env_file not found."
-        exit 1
-    fi
-done
+if [[ ! -f ".env" ]]; then
+    error "Environment file .env not found."
+    exit 1
+fi
 
 log "Starting production stack deployment..."
 
 # Create external network
-NETWORK_NAME=$(grep "TRAEFIK_NETWORK=" .env.global | cut -d'=' -f2)
+NETWORK_NAME=$(grep "TRAEFIK_NETWORK=" .env | cut -d'=' -f2)
 docker network create "$NETWORK_NAME" || true
 success "Network $NETWORK_NAME ready"
 
@@ -47,7 +44,7 @@ log "Waiting for services to start..."
 sleep 15
 
 # Display URLs
-DOMAIN=$(grep "DOMAIN_NAME=" .env.global | cut -d'=' -f2)
+DOMAIN=$(grep "DOMAIN_NAME=" .env | cut -d'=' -f2)
 success "Deployment complete!"
 echo ""
 echo "🌐 Services available at:"

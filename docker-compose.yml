@@ -99,6 +99,7 @@ services:
       - N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info}
       - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-true}
       - NODE_ENV=${ENVIRONMENT:-production}
+      - EXECUTIONS_MODE=queue
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.n8n.rule=Host(`${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}`)"
@@ -123,6 +124,39 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  n8n-worker:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
+    restart: unless-stopped
+    command: worker
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=n8n-postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${N8N_DB_NAME:-n8n_db}
+      - DB_POSTGRESDB_USER=${N8N_DB_USER:-n8n_user}
+      - DB_POSTGRESDB_PASSWORD=${DB_PASSWORD}
+      - QUEUE_BULL_REDIS_HOST=n8n-redis
+      - QUEUE_BULL_REDIS_PORT=6379
+      - QUEUE_BULL_REDIS_PASSWORD=${REDIS_PASSWORD}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - GENERIC_TIMEZONE=${TIMEZONE}
+      - TZ=${TIMEZONE}
+      - N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info}
+      - NODE_ENV=${ENVIRONMENT:-production}
+      - EXECUTIONS_MODE=queue
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/local-files:/files
+    depends_on:
+      n8n-postgres:
+        condition: service_healthy
+      n8n-redis:
+        condition: service_healthy
+    networks:
+      - n8n-internal
+    deploy:
+      replicas: ${N8N_WORKER_REPLICAS:-2}
 
   # =============================================================================
   # TWENTY CRM PLATFORM
@@ -164,6 +198,7 @@ services:
     image: twentycrm/twenty:${TWENTY_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_crm
     restart: unless-stopped
+    command: ["yarn", "start:prod"]
     environment:
       - SERVER_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
       - FRONT_BASE_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
@@ -205,6 +240,31 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  twenty-worker:
+    image: twentycrm/twenty:${TWENTY_VERSION:-latest}
+    restart: unless-stopped
+    command: ["yarn", "worker:prod"]
+    environment:
+      - PG_DATABASE_URL=postgres://${TWENTY_DB_USER:-twenty_user}:${DB_PASSWORD}@twenty-postgres:5432/${TWENTY_DB_NAME:-twenty_db}
+      - REDIS_URL=redis://default:${REDIS_PASSWORD}@twenty-redis:6379
+      - APP_SECRET=${APP_SECRET}
+      - ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}
+      - LOGIN_TOKEN_SECRET=${LOGIN_TOKEN_SECRET}
+      - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET}
+      - TIMEZONE=${TIMEZONE}
+      - NODE_ENV=${ENVIRONMENT:-production}
+    volumes:
+      - twenty_data:/app/packages/twenty-server/uploads
+    depends_on:
+      twenty-postgres:
+        condition: service_healthy
+      twenty-redis:
+        condition: service_healthy
+    networks:
+      - twenty-internal
+    deploy:
+      replicas: ${TWENTY_WORKER_REPLICAS:-1}
 
 # =============================================================================
 # VOLUMES
