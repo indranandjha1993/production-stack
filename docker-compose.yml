@@ -1,7 +1,13 @@
+# =============================================================================
+# PRODUCTION DOCKER STACK: n8n + Twenty CRM + Traefik
+# =============================================================================
+
 services:
-  # Traefik Reverse Proxy
+  # =============================================================================
+  # TRAEFIK REVERSE PROXY
+  # =============================================================================
   traefik:
-    image: traefik:v3.1
+    image: traefik:${TRAEFIK_VERSION:-v3.1}
     container_name: ${COMPOSE_PROJECT_NAME}_traefik
     restart: unless-stopped
     security_opt:
@@ -18,7 +24,7 @@ services:
       - ./traefik/certs:/certs
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_SUBDOMAIN:-traefik}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.traefik.entrypoints=websecure"
       - "traefik.http.routers.traefik.tls.certresolver=letsencrypt"
       - "traefik.http.routers.traefik.service=api@internal"
@@ -31,31 +37,32 @@ services:
       timeout: 10s
       retries: 3
 
-  # n8n Database
+  # =============================================================================
+  # N8N AUTOMATION PLATFORM
+  # =============================================================================
   n8n-postgres:
-    image: postgres:16-alpine
+    image: postgres:${POSTGRES_VERSION:-16-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: n8n_db
-      POSTGRES_USER: n8n_user
+      POSTGRES_DB: ${N8N_DB_NAME:-n8n_db}
+      POSTGRES_USER: ${N8N_DB_USER:-n8n_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - n8n_postgres_data:/var/lib/postgresql/data
     networks:
       - n8n-internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U n8n_user -d n8n_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${N8N_DB_USER:-n8n_user} -d ${N8N_DB_NAME:-n8n_db}"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # n8n Redis
   n8n-redis:
-    image: redis:7-alpine
+    image: redis:${REDIS_VERSION:-7-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_redis
     restart: unless-stopped
-    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
+    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
       - n8n_redis_data:/data
     networks:
@@ -66,21 +73,20 @@ services:
       timeout: 10s
       retries: 3
 
-  # n8n Main
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_main
     restart: unless-stopped
     environment:
-      - N8N_HOST=n8n.${DOMAIN_NAME}
-      - N8N_PORT=5678
+      - N8N_HOST=${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}
+      - N8N_PORT=${N8N_PORT:-5678}
       - N8N_PROTOCOL=https
-      - WEBHOOK_URL=https://n8n.${DOMAIN_NAME}
+      - WEBHOOK_URL=https://${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}
       - DB_TYPE=postgresdb
       - DB_POSTGRESDB_HOST=n8n-postgres
       - DB_POSTGRESDB_PORT=5432
-      - DB_POSTGRESDB_DATABASE=n8n_db
-      - DB_POSTGRESDB_USER=n8n_user
+      - DB_POSTGRESDB_DATABASE=${N8N_DB_NAME:-n8n_db}
+      - DB_POSTGRESDB_USER=${N8N_DB_USER:-n8n_user}
       - DB_POSTGRESDB_PASSWORD=${DB_PASSWORD}
       - QUEUE_BULL_REDIS_HOST=n8n-redis
       - QUEUE_BULL_REDIS_PORT=6379
@@ -89,14 +95,20 @@ services:
       - N8N_USER_MANAGEMENT_JWT_SECRET=${N8N_JWT_SECRET}
       - GENERIC_TIMEZONE=${TIMEZONE}
       - TZ=${TIMEZONE}
+      - N8N_METRICS=${N8N_METRICS:-true}
+      - N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info}
+      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-true}
+      - NODE_ENV=${ENVIRONMENT:-production}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.n8n.rule=Host(`n8n.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.n8n.rule=Host(`${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.n8n.entrypoints=websecure"
       - "traefik.http.routers.n8n.tls.certresolver=letsencrypt"
-      - "traefik.http.services.n8n.loadbalancer.server.port=5678"
+      - "traefik.http.routers.n8n.middlewares=secure-headers@file"
+      - "traefik.http.services.n8n.loadbalancer.server.port=${N8N_PORT:-5678}"
     volumes:
       - n8n_data:/home/node/.n8n
+      - ./n8n/local-files:/files
     depends_on:
       n8n-postgres:
         condition: service_healthy
@@ -106,37 +118,38 @@ services:
       - n8n-internal
       - traefik-network
     healthcheck:
-      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1:5678/healthz || exit 1"]
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1:${N8N_PORT:-5678}/healthz || exit 1"]
       start_period: 60s
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Twenty Database
+  # =============================================================================
+  # TWENTY CRM PLATFORM
+  # =============================================================================
   twenty-postgres:
-    image: postgres:16-alpine
+    image: postgres:${POSTGRES_VERSION:-16-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: twenty_db
-      POSTGRES_USER: twenty_user
+      POSTGRES_DB: ${TWENTY_DB_NAME:-twenty_db}
+      POSTGRES_USER: ${TWENTY_DB_USER:-twenty_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - twenty_postgres_data:/var/lib/postgresql/data
     networks:
       - twenty-internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U twenty_user -d twenty_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${TWENTY_DB_USER:-twenty_user} -d ${TWENTY_DB_NAME:-twenty_db}"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Twenty Redis
   twenty-redis:
-    image: redis:7-alpine
+    image: redis:${REDIS_VERSION:-7-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_redis
     restart: unless-stopped
-    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
+    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru
     volumes:
       - twenty_redis_data:/data
     networks:
@@ -147,27 +160,33 @@ services:
       timeout: 10s
       retries: 3
 
-  # Twenty CRM
   twenty:
-    image: twentycrm/twenty:latest
+    image: twentycrm/twenty:${TWENTY_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_crm
     restart: unless-stopped
     environment:
-      - SERVER_URL=https://crm.${DOMAIN_NAME}
-      - PG_DATABASE_URL=postgres://twenty_user:${DB_PASSWORD}@twenty-postgres:5432/twenty_db
+      - SERVER_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
+      - FRONT_BASE_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
+      - PG_DATABASE_URL=postgres://${TWENTY_DB_USER:-twenty_user}:${DB_PASSWORD}@twenty-postgres:5432/${TWENTY_DB_NAME:-twenty_db}
       - REDIS_URL=redis://default:${REDIS_PASSWORD}@twenty-redis:6379
       - APP_SECRET=${APP_SECRET}
       - ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}
       - LOGIN_TOKEN_SECRET=${LOGIN_TOKEN_SECRET}
       - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET}
       - TIMEZONE=${TIMEZONE}
+      - IS_SIGN_UP_DISABLED=${IS_SIGN_UP_DISABLED:-false}
+      - SUPPORT_CHAT_ENABLED=${SUPPORT_CHAT_ENABLED:-false}
+      - TELEMETRY_ENABLED=${TELEMETRY_ENABLED:-false}
+      - NODE_ENV=${ENVIRONMENT:-production}
+      - HTTPS=true
+      - FORCE_HTTPS=${FORCE_HTTPS:-true}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.twenty.rule=Host(`crm.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.twenty.rule=Host(`${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.twenty.entrypoints=websecure"
       - "traefik.http.routers.twenty.tls.certresolver=letsencrypt"
       - "traefik.http.routers.twenty.middlewares=secure-headers@file"
-      - "traefik.http.services.twenty.loadbalancer.server.port=3000"
+      - "traefik.http.services.twenty.loadbalancer.server.port=${TWENTY_PORT:-3000}"
     volumes:
       - twenty_data:/app/packages/twenty-server/uploads
     depends_on:
@@ -179,25 +198,46 @@ services:
       - twenty-internal
       - traefik-network
     healthcheck:
-      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:3000/healthz || exit 1"]
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:${TWENTY_PORT:-3000}/healthz || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
 
+# =============================================================================
+# VOLUMES
+# =============================================================================
 volumes:
   n8n_data:
+    name: ${COMPOSE_PROJECT_NAME}_n8n_data
   n8n_postgres_data:
+    name: ${COMPOSE_PROJECT_NAME}_n8n_postgres_data
   n8n_redis_data:
+    name: ${COMPOSE_PROJECT_NAME}_n8n_redis_data
   twenty_data:
+    name: ${COMPOSE_PROJECT_NAME}_twenty_data
   twenty_postgres_data:
+    name: ${COMPOSE_PROJECT_NAME}_twenty_postgres_data
   twenty_redis_data:
+    name: ${COMPOSE_PROJECT_NAME}_twenty_redis_data
 
+# =============================================================================
+# NETWORKS
+# =============================================================================
 networks:
   n8n-internal:
+    name: ${COMPOSE_PROJECT_NAME}_n8n_internal
     driver: bridge
     internal: true
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16
   twenty-internal:
+    name: ${COMPOSE_PROJECT_NAME}_twenty_internal
     driver: bridge
     internal: true
+    ipam:
+      config:
+        - subnet: 172.22.0.0/16
   traefik-network:
+    name: ${TRAEFIK_NETWORK}
     external: true
