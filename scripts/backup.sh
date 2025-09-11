@@ -4,7 +4,7 @@ set -euo pipefail
 # Get script directory and load environment variables
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-source "$PROJECT_DIR/.env.global"
+source "$PROJECT_DIR/.env"
 
 BACKUP_DIR="$PROJECT_DIR/backups/$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$BACKUP_DIR"
