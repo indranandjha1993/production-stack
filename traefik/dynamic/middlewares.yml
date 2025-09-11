@@ -54,7 +54,7 @@ http:
           X-XSS-Protection: "1; mode=block"
           
           # Mixed Content Protection
-          Content-Security-Policy: "upgrade-insecure-requests; block-all-mixed-content"
+          Content-Security-Policy: "upgrade-insecure-requests"
           
           # Additional Security
           Permissions-Policy: "geolocation=(), microphone=(), camera=()"

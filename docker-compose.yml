@@ -167,7 +167,9 @@ services:
     environment:
       - SERVER_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
       - FRONT_BASE_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
+      - REACT_APP_SERVER_BASE_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
       - PG_DATABASE_URL=postgres://${TWENTY_DB_USER:-twenty_user}:${DB_PASSWORD}@twenty-postgres:5432/${TWENTY_DB_NAME:-twenty_db}
+      - WEBSOCKET_URL=wss://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
       - REDIS_URL=redis://default:${REDIS_PASSWORD}@twenty-redis:6379
       - APP_SECRET=${APP_SECRET}
       - ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}
@@ -180,6 +182,7 @@ services:
       - NODE_ENV=${ENVIRONMENT:-production}
       - HTTPS=true
       - FORCE_HTTPS=${FORCE_HTTPS:-true}
+      - LINGUI_COMPILE=false
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.twenty.rule=Host(`${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}`)"
