@@ -61,6 +61,24 @@ http:
           Referrer-Policy: "strict-origin-when-cross-origin"
     
     # =============================================================================
+    # N8N CORS MIDDLEWARE
+    # =============================================================================
+    n8n-cors:
+      headers:
+        accessControlAllowOriginList:
+          - "https://crm.orrava.in"
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+        accessControlAllowHeaders:
+          - "*"
+        accessControlMaxAge: 100
+        addVaryHeader: true
+    
+    # =============================================================================
     # RATE LIMITING MIDDLEWARE
     # =============================================================================
     rate-limit:

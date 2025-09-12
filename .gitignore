@@ -20,6 +20,7 @@ traefik/certs/*.crt
 *.pem
 *.key
 *.crt
+data/
 
 # Backup Files
 backups/
