@@ -1,0 +1,16 @@
+{
+  "name": "Orrava - AI Agents Reimagined",
+  "short_name": "Orrava",
+  "description": "Build conversational AI agents that work seamlessly across web, WhatsApp, Telegram, and phone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#8b5cf6",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
