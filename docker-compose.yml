@@ -120,6 +120,7 @@ services:
         condition: service_healthy
     networks:
       - n8n-internal
+      - twenty-internal
       - traefik-network
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1:${N8N_PORT:-5678}/healthz || exit 1"]
@@ -158,6 +159,10 @@ services:
         condition: service_healthy
     networks:
       - n8n-internal
+      - traefik-network
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     deploy:
       replicas: ${N8N_WORKER_REPLICAS:-2}
 
@@ -237,6 +242,7 @@ services:
         condition: service_healthy
     networks:
       - twenty-internal
+      - n8n-internal
       - traefik-network
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:${TWENTY_PORT:-3000}/healthz || exit 1"]
@@ -266,6 +272,7 @@ services:
         condition: service_healthy
     networks:
       - twenty-internal
+      - n8n-internal
     deploy:
       replicas: ${TWENTY_WORKER_REPLICAS:-1}
 
@@ -293,7 +300,6 @@ networks:
   n8n-internal:
     name: ${COMPOSE_PROJECT_NAME}_n8n_internal
     driver: bridge
-    internal: true
     ipam:
       config:
         - subnet: 172.21.0.0/16
