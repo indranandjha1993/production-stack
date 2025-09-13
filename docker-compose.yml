@@ -226,6 +226,12 @@ services:
       - HTTPS=true
       - FORCE_HTTPS=${FORCE_HTTPS:-true}
       - LINGUI_COMPILE=false
+      - STORAGE_TYPE=${STORAGE_TYPE:-s3}
+      - STORAGE_S3_REGION=${STORAGE_S3_REGION:-us-east-1}
+      - STORAGE_S3_NAME=${STORAGE_S3_NAME:-twenty-uploads}
+      - STORAGE_S3_ENDPOINT=${STORAGE_S3_ENDPOINT}
+      - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER}
+      - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.twenty.rule=Host(`${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}`)"
@@ -243,6 +249,7 @@ services:
     networks:
       - twenty-internal
       - n8n-internal
+      - storage-internal
       - traefik-network
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:${TWENTY_PORT:-3000}/healthz || exit 1"]
@@ -263,6 +270,12 @@ services:
       - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET}
       - TIMEZONE=${TIMEZONE}
       - NODE_ENV=${ENVIRONMENT:-production}
+      - STORAGE_TYPE=${STORAGE_TYPE:-s3}
+      - STORAGE_S3_REGION=${STORAGE_S3_REGION:-us-east-1}
+      - STORAGE_S3_NAME=${STORAGE_S3_NAME:-twenty-uploads}
+      - STORAGE_S3_ENDPOINT=${STORAGE_S3_ENDPOINT}
+      - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER}
+      - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
     volumes:
       - twenty_data:/app/packages/twenty-server/uploads
     depends_on:
@@ -273,8 +286,69 @@ services:
     networks:
       - twenty-internal
       - n8n-internal
+      - storage-internal
     deploy:
       replicas: ${TWENTY_WORKER_REPLICAS:-1}
+
+  # =============================================================================
+  # MINIO S3-COMPATIBLE STORAGE
+  # =============================================================================
+  minio:
+    image: minio/minio:${MINIO_VERSION:-latest}
+    container_name: ${COMPOSE_PROJECT_NAME}_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-admin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_BROWSER_REDIRECT_URL=https://${MINIO_CONSOLE_SUBDOMAIN:-storage-console}.${DOMAIN_NAME}
+      - MINIO_SERVER_URL=https://${MINIO_SUBDOMAIN:-storage}.${DOMAIN_NAME}
+    labels:
+      # API endpoint
+      - "traefik.enable=true"
+      - "traefik.http.routers.minio-api.rule=Host(`${MINIO_SUBDOMAIN:-storage}.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.minio-api.entrypoints=websecure"
+      - "traefik.http.routers.minio-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.minio-api.service=minio-api"
+      - "traefik.http.services.minio-api.loadbalancer.server.port=9000"
+      # Console endpoint
+      - "traefik.http.routers.minio-console.rule=Host(`${MINIO_CONSOLE_SUBDOMAIN:-storage-console}.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.minio-console.entrypoints=websecure"
+      - "traefik.http.routers.minio-console.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.minio-console.service=minio-console"
+      - "traefik.http.services.minio-console.loadbalancer.server.port=9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - traefik-network
+      - storage-internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # MinIO Client for CLI operations
+  minio-client:
+    image: minio/mc:${MINIO_CLIENT_VERSION:-latest}
+    container_name: ${COMPOSE_PROJECT_NAME}_minio_client
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      sleep 10;
+      /usr/bin/mc alias set minio http://minio:9000 ${MINIO_ROOT_USER:-admin} ${MINIO_ROOT_PASSWORD};
+      /usr/bin/mc mb minio/n8n-files --ignore-existing;
+      /usr/bin/mc mb minio/twenty-uploads --ignore-existing;
+      /usr/bin/mc mb minio/backups --ignore-existing;
+      /usr/bin/mc policy set public minio/n8n-files;
+      /usr/bin/mc policy set private minio/twenty-uploads;
+      /usr/bin/mc policy set private minio/backups;
+      exit 0;
+      "
+    depends_on:
+      - minio
+    networks:
+      - storage-internal
 
 # =============================================================================
 # VOLUMES
@@ -292,6 +366,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_twenty_postgres_data
   twenty_redis_data:
     name: ${COMPOSE_PROJECT_NAME}_twenty_redis_data
+  minio_data:
+    name: ${COMPOSE_PROJECT_NAME}_minio_data
 
 # =============================================================================
 # NETWORKS
@@ -310,6 +386,12 @@ networks:
     ipam:
       config:
         - subnet: 172.22.0.0/16
+  storage-internal:
+    name: ${COMPOSE_PROJECT_NAME}_storage_internal
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.23.0.0/16
   traefik-network:
     name: ${TRAEFIK_NETWORK}
     external: true

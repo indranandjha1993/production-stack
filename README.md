@@ -59,6 +59,8 @@ After deployment, services are available at:
 - **Traefik Dashboard**: `https://traefik.your-domain.com` (admin/secret)
 - **n8n Automation**: `https://n8n.your-domain.com`
 - **Twenty CRM**: `https://crm.your-domain.com`
+- **MinIO Storage API**: `https://storage.your-domain.com`
+- **MinIO Console**: `https://storage-console.your-domain.com` (admin/SecureMinIO2025)
 
 ## 🔧 Configuration
 
@@ -84,6 +86,10 @@ APP_SECRET=64-char-hex-key
 ACCESS_TOKEN_SECRET=64-char-hex-key
 LOGIN_TOKEN_SECRET=64-char-hex-key
 REFRESH_TOKEN_SECRET=64-char-hex-key
+
+# MinIO Storage
+MINIO_ROOT_USER=admin
+MINIO_ROOT_PASSWORD=SecureMinIO2025
 ```
 
 ### Service Configuration
@@ -119,6 +125,24 @@ REFRESH_TOKEN_SECRET=64-char-hex-key
 ### Manual Backup
 ```bash
 ./scripts/backup.sh
+```
+
+### MinIO Storage Management
+```bash
+# List buckets
+./scripts/minio-client.sh ls
+
+# Create bucket
+./scripts/minio-client.sh mb my-bucket
+
+# Upload file
+./scripts/minio-client.sh cp ./file.txt minio/my-bucket/
+
+# Set bucket policy
+./scripts/minio-client.sh policy-set public my-bucket
+
+# Server info
+./scripts/minio-client.sh admin info
 ```
 
 ### View Logs
