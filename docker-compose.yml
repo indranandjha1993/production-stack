@@ -103,6 +103,15 @@ services:
       - N8N_CORS_ORIGIN=${N8N_CORS_ORIGIN}
       - N8N_WEBHOOK_CORS_ORIGIN=${N8N_WEBHOOK_CORS_ORIGIN}
       - N8N_TRUST_PROXY=${N8N_TRUST_PROXY:-true}
+      # MinIO S3 Storage (requires n8n license)
+      # - N8N_DEFAULT_BINARY_DATA_MODE=s3
+      # - N8N_AVAILABLE_BINARY_DATA_MODES=s3
+      - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER}
+      - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
+      - AWS_S3_BUCKET_NAME=n8n-files
+      - AWS_S3_REGION=us-east-1
+      - AWS_S3_ENDPOINT=http://minio:9000
+      - AWS_S3_FORCE_PATH_STYLE=true
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.n8n.rule=Host(`${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}`)"
@@ -121,6 +130,7 @@ services:
     networks:
       - n8n-internal
       - twenty-internal
+      - storage-internal
       - traefik-network
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1:${N8N_PORT:-5678}/healthz || exit 1"]
@@ -149,6 +159,15 @@ services:
       - N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info}
       - NODE_ENV=${ENVIRONMENT:-production}
       - EXECUTIONS_MODE=queue
+      # MinIO S3 Storage (requires n8n license)
+      # - N8N_DEFAULT_BINARY_DATA_MODE=s3
+      # - N8N_AVAILABLE_BINARY_DATA_MODES=s3
+      - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER}
+      - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
+      - AWS_S3_BUCKET_NAME=n8n-files
+      - AWS_S3_REGION=us-east-1
+      - AWS_S3_ENDPOINT=http://minio:9000
+      - AWS_S3_FORCE_PATH_STYLE=true
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/local-files:/files
@@ -159,6 +178,7 @@ services:
         condition: service_healthy
     networks:
       - n8n-internal
+      - storage-internal
       - traefik-network
     dns:
       - 8.8.8.8
