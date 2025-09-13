@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Navigation } from './components/Navigation'
 import { Hero } from './components/Hero'
 import { Features } from './components/Features'
+import { Pricing } from './components/Pricing'
+import { About } from './components/About'
 import { Footer } from './components/Footer'
 
 function App() {
@@ -17,6 +19,8 @@ function App() {
       <Navigation />
       <Hero />
       <Features />
+      <Pricing />
+      <About />
       <Footer />
     </div>
   )

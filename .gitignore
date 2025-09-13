@@ -73,3 +73,6 @@ __pycache__/
 secrets/
 private/
 *.secret
+
+# Build artifacts
+orrava/dist

@@ -2,18 +2,9 @@ import { useEffect, useRef } from 'react'
 
 const EmbeddedChat = () => {
   const containerRef = useRef(null)
-  const scriptsRef = useRef([])
 
   useEffect(() => {
     if (!containerRef.current) return
-
-    // Clean up previous scripts
-    scriptsRef.current.forEach(script => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script)
-      }
-    })
-    scriptsRef.current = []
 
     // Load n8n chat CSS
     const link = document.createElement('link')
@@ -21,175 +12,172 @@ const EmbeddedChat = () => {
     link.rel = 'stylesheet'
     document.head.appendChild(link)
 
-    // Create professional chat styles
+    // Add custom CSS for crisp, compact design
     const style = document.createElement('style')
     style.innerHTML = `
-      /* Professional chat container */
-      div[id="embedded-chat-container"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-        background: #f9fafb !important;
-        position: relative !important;
-        overflow: hidden !important;
+      :root {
+        --chat--color-primary: #2563eb;
+        --chat--color-secondary: #2563eb;
+        --chat--color-white: #ffffff;
+        --chat--color-light: #f8fafc;
+        --chat--color-medium: #e2e8f0;
+        --chat--color-dark: #1e293b;
+        --chat--spacing: 0.75rem;
+        --chat--border-radius: 12px;
+        --chat--message--border-radius: 16px;
       }
-
-      div[id="embedded-chat-container"] * {
-        font-family: inherit !important;
-      }
-
-      /* Main chat container */
-      div[id="embedded-chat-container"] .n8n-chat {
-        background: transparent !important;
-        border: none !important;
+      
+      #n8n-chat-container {
+        width: 100% !important;
         height: 100% !important;
+        position: relative !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       }
-
-      /* Messages container */
-      div[id="embedded-chat-container"] .n8n-chat-messages {
-        background: transparent !important;
+      
+      #n8n-chat-container .n8n-chat {
+        background: #f8fafc !important;
         border: none !important;
+        border-radius: 0 !important;
+        height: 100% !important;
+        box-shadow: none !important;
+      }
+      
+      /* Header styling */
+      #n8n-chat-container .n8n-chat-header {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        padding: 1rem !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15) !important;
+      }
+      
+      #n8n-chat-container .n8n-chat-header h1 {
+        color: white !important;
+        font-size: 1.125rem !important;
+        font-weight: 600 !important;
         margin: 0 !important;
-        padding: 20px !important;
-        height: calc(100% - 80px) !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        scroll-behavior: smooth !important;
       }
-
+      
+      #n8n-chat-container .n8n-chat-header p {
+        color: rgba(255, 255, 255, 0.8) !important;
+        font-size: 0.875rem !important;
+        margin: 0.25rem 0 0 0 !important;
+      }
+      
+      /* Messages area */
+      #n8n-chat-container .n8n-chat-messages {
+        padding: 1rem !important;
+        background: #f8fafc !important;
+        gap: 0.75rem !important;
+      }
+      
       /* User messages */
-      div[id="embedded-chat-container"] .n8n-chat-message.user,
-      div[id="embedded-chat-container"] .n8n-chat-message[data-type="user"] {
+      #n8n-chat-container .n8n-chat-message.user {
         background: #2563eb !important;
-        color: #ffffff !important;
-        border-radius: 18px 18px 4px 18px !important;
-        padding: 12px 16px !important;
-        margin: 8px 16px 8px auto !important;
-        max-width: 70% !important;
-        box-shadow: 0 1px 2px rgba(37, 99, 235, 0.1) !important;
-        font-size: 14px !important;
+        color: white !important;
+        border-radius: 16px 16px 4px 16px !important;
+        padding: 0.75rem 1rem !important;
+        margin: 0.25rem 0 0.25rem auto !important;
+        max-width: 75% !important;
+        font-size: 0.875rem !important;
         line-height: 1.4 !important;
-        font-weight: 400 !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2) !important;
+        border: none !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-message.user *,
-      div[id="embedded-chat-container"] .n8n-chat-message[data-type="user"] * {
-        color: #ffffff !important;
-        font-size: 14px !important;
-        line-height: 1.4 !important;
-      }
-
+      
       /* Bot messages */
-      div[id="embedded-chat-container"] .n8n-chat-message.bot,
-      div[id="embedded-chat-container"] .n8n-chat-message[data-type="bot"],
-      div[id="embedded-chat-container"] .n8n-chat-message:not(.user):not([data-type="user"]) {
-        background: #ffffff !important;
-        color: #374151 !important;
-        border-radius: 18px 18px 18px 4px !important;
-        padding: 12px 16px !important;
-        margin: 8px auto 8px 16px !important;
-        max-width: 70% !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
-        border: 1px solid #e5e7eb !important;
-        font-size: 14px !important;
+      #n8n-chat-container .n8n-chat-message.bot {
+        background: white !important;
+        color: #1e293b !important;
+        border-radius: 16px 16px 16px 4px !important;
+        padding: 0.75rem 1rem !important;
+        margin: 0.25rem auto 0.25rem 0 !important;
+        max-width: 75% !important;
+        font-size: 0.875rem !important;
         line-height: 1.5 !important;
-        font-weight: 400 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+        border: 1px solid #e2e8f0 !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-message.bot *,
-      div[id="embedded-chat-container"] .n8n-chat-message[data-type="bot"] *,
-      div[id="embedded-chat-container"] .n8n-chat-message:not(.user):not([data-type="user"]) * {
-        color: #374151 !important;
-        font-size: 14px !important;
-        line-height: 1.5 !important;
-      }
-
-      /* Input container */
-      div[id="embedded-chat-container"] .n8n-chat-input-container {
-        background: #ffffff !important;
-        border: 1px solid #d1d5db !important;
+      
+      /* Input area */
+      #n8n-chat-container .n8n-chat-input-container {
+        background: white !important;
+        border: 1px solid #e2e8f0 !important;
         border-radius: 12px !important;
-        margin: 16px !important;
-        padding: 4px !important;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
-        position: absolute !important;
+        margin: 1rem !important;
+        padding: 0.5rem !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+        position: sticky !important;
         bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
       }
-
-      /* Input field */
-      div[id="embedded-chat-container"] .n8n-chat-input {
+      
+      #n8n-chat-container .n8n-chat-input {
         background: transparent !important;
         border: none !important;
-        color: #374151 !important;
-        font-size: 14px !important;
-        padding: 12px 16px !important;
+        color: #1e293b !important;
+        font-size: 0.875rem !important;
+        padding: 0.75rem !important;
         outline: none !important;
         resize: none !important;
-        width: calc(100% - 50px) !important;
+        font-family: inherit !important;
         line-height: 1.4 !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-input::placeholder {
-        color: #9ca3af !important;
+      
+      #n8n-chat-container .n8n-chat-input::placeholder {
+        color: #64748b !important;
       }
-
-      /* Send button */
-      div[id="embedded-chat-container"] .n8n-chat-send-button {
+      
+      #n8n-chat-container .n8n-chat-send-button {
         background: #2563eb !important;
-        color: #ffffff !important;
+        color: white !important;
         border: none !important;
         border-radius: 8px !important;
-        padding: 8px 12px !important;
-        margin: 6px !important;
+        padding: 0.5rem 0.75rem !important;
         font-weight: 500 !important;
         cursor: pointer !important;
-        transition: background-color 0.2s !important;
-        position: absolute !important;
-        right: 6px !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
+        transition: all 0.2s !important;
+        font-size: 0.875rem !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-send-button:hover {
+      
+      #n8n-chat-container .n8n-chat-send-button:hover {
         background: #1d4ed8 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
       }
-
+      
       /* Typing indicator */
-      div[id="embedded-chat-container"] .n8n-chat-typing {
-        color: #6b7280 !important;
-        font-style: italic !important;
-        margin: 8px 16px !important;
-        font-size: 13px !important;
+      #n8n-chat-container .n8n-chat-typing {
+        background: white !important;
+        border-radius: 16px 16px 16px 4px !important;
+        padding: 0.75rem 1rem !important;
+        margin: 0.25rem auto 0.25rem 0 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #64748b !important;
+        font-size: 0.875rem !important;
       }
-
+      
       /* Scrollbar */
-      div[id="embedded-chat-container"] .n8n-chat-messages::-webkit-scrollbar {
-        width: 4px;
+      #n8n-chat-container .n8n-chat-messages::-webkit-scrollbar {
+        width: 4px !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-messages::-webkit-scrollbar-track {
-        background: transparent;
+      
+      #n8n-chat-container .n8n-chat-messages::-webkit-scrollbar-track {
+        background: transparent !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-messages::-webkit-scrollbar-thumb {
-        background: #d1d5db;
-        border-radius: 2px;
+      
+      #n8n-chat-container .n8n-chat-messages::-webkit-scrollbar-thumb {
+        background: #cbd5e1 !important;
+        border-radius: 2px !important;
       }
-
-      div[id="embedded-chat-container"] .n8n-chat-messages::-webkit-scrollbar-thumb:hover {
-        background: #9ca3af;
+      
+      #n8n-chat-container .n8n-chat-messages::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8 !important;
       }
-
-      /* Mobile responsive */
-      @media (max-width: 768px) {
-        div[id="embedded-chat-container"] .n8n-chat-message {
-          max-width: 80% !important;
-          font-size: 13px !important;
-        }
-        
-        div[id="embedded-chat-container"] .n8n-chat-input {
-          font-size: 13px !important;
-        }
+      
+      /* Remove any default margins/padding */
+      #n8n-chat-container * {
+        box-sizing: border-box !important;
       }
     `
     document.head.appendChild(style)
@@ -202,7 +190,7 @@ const EmbeddedChat = () => {
       
       createChat({
         webhookUrl: 'https://n8n.orrava.in/webhook/0d9e1c2b-c7ed-4561-b479-165a6496d63f',
-        target: '#embedded-chat-container',
+        target: '#n8n-chat-container',
         mode: 'fullscreen',
         chatInputKey: 'chatInput',
         chatSessionKey: 'sessionId',
@@ -215,114 +203,32 @@ const EmbeddedChat = () => {
         ],
         i18n: {
           en: {
-            title: 'AI Assistant',
-            subtitle: 'Here to help',
+            title: 'Orrava AI Assistant',
+            subtitle: 'Online & Ready to Help',
             inputPlaceholder: 'Type your message...',
           },
         },
       });
-
-      // Perfect scroll handling - only within chat
-      setTimeout(() => {
-        const chatContainer = document.querySelector('#embedded-chat-container');
-        const messagesContainer = document.querySelector('#embedded-chat-container .n8n-chat-messages');
-        
-        if (chatContainer && messagesContainer) {
-          // Completely isolate chat scrolling from window
-          chatContainer.addEventListener('wheel', (e) => {
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-          }, { passive: false, capture: true });
-
-          chatContainer.addEventListener('scroll', (e) => {
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-          }, { passive: false, capture: true });
-
-          // Prevent any touch events from affecting window
-          chatContainer.addEventListener('touchstart', (e) => {
-            e.stopPropagation();
-          }, { passive: true, capture: true });
-
-          chatContainer.addEventListener('touchmove', (e) => {
-            e.stopPropagation();
-          }, { passive: true, capture: true });
-
-          // Auto-scroll only the messages container
-          const observer = new MutationObserver(() => {
-            // Use requestAnimationFrame for smooth scrolling
-            requestAnimationFrame(() => {
-              messagesContainer.scrollTo({
-                top: messagesContainer.scrollHeight,
-                behavior: 'smooth'
-              });
-            });
-          });
-
-          observer.observe(messagesContainer, {
-            childList: true,
-            subtree: true
-          });
-
-          // Prevent any programmatic scrolling of window
-          const originalScrollTo = window.scrollTo;
-          const originalScrollBy = window.scrollBy;
-          
-          window.scrollTo = function(...args) {
-            // Only allow window scroll if not triggered by chat
-            if (!document.querySelector('#embedded-chat-container:hover')) {
-              originalScrollTo.apply(this, args);
-            }
-          };
-          
-          window.scrollBy = function(...args) {
-            // Only allow window scroll if not triggered by chat
-            if (!document.querySelector('#embedded-chat-container:hover')) {
-              originalScrollBy.apply(this, args);
-            }
-          };
-
-          // Store observer for cleanup
-          chatContainer._observer = observer;
-          chatContainer._originalScrollTo = originalScrollTo;
-          chatContainer._originalScrollBy = originalScrollBy;
-        }
-      }, 1000);
     `
     document.head.appendChild(script)
 
-    // Track scripts for cleanup
-    scriptsRef.current = [link, style, script]
-
     // Cleanup function
     return () => {
-      scriptsRef.current.forEach(element => {
-        if (element.parentNode) {
-          element.parentNode.removeChild(element)
-        }
-      })
-      
-      const chatContainer = document.querySelector('#embedded-chat-container');
-      if (chatContainer) {
-        if (chatContainer._observer) {
-          chatContainer._observer.disconnect();
-        }
-        // Restore original scroll functions
-        if (chatContainer._originalScrollTo) {
-          window.scrollTo = chatContainer._originalScrollTo;
-        }
-        if (chatContainer._originalScrollBy) {
-          window.scrollBy = chatContainer._originalScrollBy;
-        }
-      }
+      if (link.parentNode) link.parentNode.removeChild(link)
+      if (style.parentNode) style.parentNode.removeChild(style)
+      if (script.parentNode) script.parentNode.removeChild(script)
     }
   }, [])
 
   return (
     <div 
-      id="embedded-chat-container" 
+      id="n8n-chat-container" 
       ref={containerRef}
-      className="w-full h-full"
+      style={{ 
+        width: '100%', 
+        height: '100%',
+        position: 'relative'
+      }}
     />
   )
 }
