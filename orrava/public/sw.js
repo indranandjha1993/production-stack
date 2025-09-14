@@ -1,9 +1,8 @@
-const CACHE_NAME = 'orrava-v1';
+const CACHE_NAME = 'orrava-v2';
 const urlsToCache = [
   '/',
-  '/assets/index-e8ba7ed3.js',
-  '/assets/index-7b1040ee.css',
-  '/vite.svg'
+  '/logo.svg',
+  '/favicon.ico'
 ];
 
 self.addEventListener('install', event => {

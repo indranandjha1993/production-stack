@@ -23,64 +23,52 @@ export function Navigation() {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isScrolled 
-        ? 'bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-lg' 
-        : 'bg-white shadow-sm'
+        ? 'bg-slate-900/95 backdrop-blur-xl border-b border-slate-800/50 shadow-2xl shadow-cyan-500/10' 
+        : 'bg-slate-900/80 backdrop-blur-sm'
     }`}>
-      <div className="max-w-6xl mx-auto px-6 py-4">
+      <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          {/* Enhanced Logo */}
-          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-lg">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+          {/* Logo */}
+          <div className="flex items-center space-x-3">
+            <div className="relative">
+              <img src="/logo.svg" alt="Orrava" className="w-10 h-10" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-xl blur opacity-30 animate-pulse"></div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
-                Orrava
-              </h1>
-              <p className="text-xs text-gray-500 font-medium">AI Reimagined</p>
-            </div>
+            <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-cyan-200">
+              Orrava
+            </span>
           </div>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            <button 
-              onClick={() => scrollToSection('features')}
-              className="text-gray-600 hover:text-blue-600 font-medium transition-all duration-200 hover:scale-105"
-            >
-              Features
-            </button>
-            <button 
-              onClick={() => scrollToSection('pricing')}
-              className="text-gray-600 hover:text-blue-600 font-medium transition-all duration-200 hover:scale-105"
-            >
-              Pricing
-            </button>
-            <button 
-              onClick={() => scrollToSection('about')}
-              className="text-gray-600 hover:text-blue-600 font-medium transition-all duration-200 hover:scale-105"
-            >
-              About
-            </button>
+            {['Features', 'Pricing', 'About', 'Contact'].map((item) => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item.toLowerCase())}
+                className="text-gray-300 hover:text-cyan-400 font-medium transition-all duration-300 relative group"
+              >
+                {item}
+                <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-400 to-purple-500 group-hover:w-full transition-all duration-300"></div>
+              </button>
+            ))}
           </div>
 
-          {/* Desktop CTA Buttons */}
+          {/* CTA Button */}
           <div className="hidden md:flex items-center space-x-4">
-            <button className="text-gray-600 hover:text-blue-600 font-medium transition-colors">
+            <button className="px-6 py-2 text-gray-300 hover:text-white transition-colors duration-300">
               Sign In
             </button>
-            <button className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
-              Get Started Free
+            <button className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-semibold rounded-lg hover:from-cyan-400 hover:to-purple-500 transition-all duration-300 shadow-lg hover:shadow-cyan-500/25">
+              Get Started
             </button>
           </div>
 
           {/* Mobile Menu Button */}
-          <button 
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          <button
+            className="md:hidden text-gray-300 hover:text-white transition-colors duration-300"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
-            <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {isMobileMenuOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
@@ -92,32 +80,23 @@ export function Navigation() {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-gray-100">
+          <div className="md:hidden mt-4 pb-4 border-t border-slate-800">
             <div className="flex flex-col space-y-4 pt-4">
-              <button 
-                onClick={() => scrollToSection('features')}
-                className="text-left text-gray-600 hover:text-blue-600 font-medium transition-colors py-2"
-              >
-                Features
-              </button>
-              <button 
-                onClick={() => scrollToSection('pricing')}
-                className="text-left text-gray-600 hover:text-blue-600 font-medium transition-colors py-2"
-              >
-                Pricing
-              </button>
-              <button 
-                onClick={() => scrollToSection('about')}
-                className="text-left text-gray-600 hover:text-blue-600 font-medium transition-colors py-2"
-              >
-                About
-              </button>
-              <div className="flex flex-col space-y-3 pt-4 border-t border-gray-100">
-                <button className="text-left text-gray-600 hover:text-blue-600 font-medium transition-colors py-2">
+              {['Features', 'Pricing', 'About', 'Contact'].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => scrollToSection(item.toLowerCase())}
+                  className="text-gray-300 hover:text-cyan-400 font-medium transition-colors duration-300 text-left"
+                >
+                  {item}
+                </button>
+              ))}
+              <div className="flex flex-col space-y-2 pt-4">
+                <button className="text-gray-300 hover:text-white transition-colors duration-300 text-left">
                   Sign In
                 </button>
-                <button className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg">
-                  Get Started Free
+                <button className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-semibold rounded-lg hover:from-cyan-400 hover:to-purple-500 transition-all duration-300 text-center">
+                  Get Started
                 </button>
               </div>
             </div>

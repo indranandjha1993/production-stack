@@ -4,13 +4,27 @@
   "version": "1.0.0",
   "type": "module",
   "description": "AI Agents Reimagined - Next-generation conversational AI platform",
-  "keywords": ["ai", "chatbot", "automation", "conversational-ai"],
+  "keywords": [
+    "ai",
+    "chatbot",
+    "automation",
+    "conversational-ai"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:analyze": "vite build && npx vite-bundle-analyzer dist/stats.html",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint . --ext js,jsx --fix",
     "preview": "vite preview",
-    "format": "prettier --write \"src/**/*.{js,jsx,css,md}\""
+    "format": "prettier --write \"src/**/*.{js,jsx,css,md}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,css,md}\"",
+    "type-check": "tsc --noEmit",
+    "test": "echo \"No tests specified\" && exit 0",
+    "audit": "npm audit --audit-level moderate",
+    "clean": "rm -rf dist node_modules/.cache",
+    "docker:build": "docker build -t orrava:latest .",
+    "docker:run": "docker run -p 3000:80 orrava:latest"
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -28,7 +42,10 @@
     "postcss": "^8.4.38",
     "prettier": "^3.0.0",
     "tailwindcss": "^3.4.4",
-    "vite": "^5.2.0"
+    "terser": "^5.44.0",
+    "typescript": "^5.0.0",
+    "vite": "^5.2.0",
+    "vite-bundle-analyzer": "^0.7.0"
   },
   "browserslist": {
     "production": [
@@ -41,5 +58,9 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
   }
 }

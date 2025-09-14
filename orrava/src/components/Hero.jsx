@@ -5,127 +5,136 @@ const EmbeddedChat = lazy(() => import('./EmbeddedChat'))
 
 export function Hero() {
   const [isVisible, setIsVisible] = useState(false)
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 200)
     return () => clearTimeout(timer)
   }, [])
 
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setMousePosition({ x: e.clientX, y: e.clientY })
+    }
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
+  }, [])
+
   return (
-    <section className="pt-24 pb-16 px-6 bg-gradient-to-br from-blue-50 via-white to-indigo-50 relative overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-100 rounded-full opacity-20 animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-100 rounded-full opacity-20 animate-pulse delay-1000"></div>
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Animated Background */}
+      <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"></div>
+        <div 
+          className="absolute w-96 h-96 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full opacity-20 blur-3xl animate-pulse"
+          style={{
+            left: mousePosition.x * 0.02 + 'px',
+            top: mousePosition.y * 0.02 + 'px',
+          }}
+        ></div>
+        <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-gradient-to-r from-pink-400 to-red-500 rounded-full opacity-10 blur-2xl animate-bounce"></div>
+        <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full opacity-15 blur-3xl animate-pulse delay-1000"></div>
       </div>
 
-      <div className="max-w-6xl mx-auto relative">
+      {/* Grid Pattern */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.02)_1px,transparent_1px)] bg-[size:50px_50px]"></div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-24">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* Left Content */}
-          <div className={`space-y-8 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-            {/* Enhanced Badge */}
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 shadow-sm">
-              <div className="w-2 h-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mr-2 animate-pulse"></div>
-              <span className="text-blue-700 font-semibold text-sm">🚀 AI-Powered Platform</span>
+          <div className={`space-y-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            {/* Glowing Badge */}
+            <div className="inline-flex items-center px-6 py-3 rounded-full bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/20 backdrop-blur-sm">
+              <div className="w-3 h-3 bg-gradient-to-r from-cyan-400 to-purple-400 rounded-full mr-3 animate-pulse"></div>
+              <span className="text-cyan-300 font-semibold text-sm tracking-wide">🚀 AI-POWERED PLATFORM</span>
             </div>
-            
-            {/* Enhanced Main Headline */}
-            <div className="space-y-6">
-              <h1 className="text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
+
+            {/* Main Heading */}
+            <div className="space-y-4">
+              <h1 className="text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-purple-300 leading-tight">
                 AI Agents
-                <br />
-                <span className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 bg-clip-text text-transparent">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
                   Reimagined
                 </span>
               </h1>
-              <div className="w-20 h-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full shadow-sm"></div>
+              <p className="text-xl text-gray-300 leading-relaxed max-w-2xl">
+                Build conversational AI agents that work seamlessly across 
+                <span className="text-cyan-400 font-semibold"> WhatsApp</span>,
+                <span className="text-purple-400 font-semibold"> Telegram</span>, and
+                <span className="text-pink-400 font-semibold"> voice calls</span>.
+              </p>
             </div>
-            
-            {/* Enhanced Description */}
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Build intelligent AI agents that understand context, remember conversations, and deliver 
-              <span className="font-semibold text-blue-600"> exceptional customer experiences</span> across every platform.
-            </p>
 
-            {/* Enhanced CTA Buttons */}
+            {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
-              <button className="group px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
-                <span className="flex items-center justify-center">
-                  Start Building Free
+              <button className="group relative px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl font-semibold text-white overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/25">
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <span className="relative flex items-center justify-center">
+                  Start Building
                   <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </span>
               </button>
-              <button className="group px-8 py-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all duration-300">
-                <span className="flex items-center justify-center">
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Watch Demo
-                </span>
+              <button className="px-8 py-4 border border-gray-600 rounded-xl font-semibold text-gray-300 hover:border-cyan-400 hover:text-cyan-400 transition-all duration-300 hover:bg-cyan-400/5">
+                Watch Demo
               </button>
             </div>
 
-            {/* Enhanced Stats */}
-            <div className="grid grid-cols-3 gap-6 pt-8">
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-8 pt-8">
               {[
-                { number: '50K+', label: 'Active Users', icon: '👥' },
-                { number: '99.9%', label: 'Uptime', icon: '⚡' },
-                { number: '150+', label: 'Integrations', icon: '🔗' }
+                { number: '10K+', label: 'Active Agents' },
+                { number: '99.9%', label: 'Uptime' },
+                { number: '50ms', label: 'Response Time' }
               ].map((stat, index) => (
-                <div key={index} className="text-center group hover:scale-105 transition-transform duration-200">
-                  <div className="text-sm mb-1">{stat.icon}</div>
-                  <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-1">
+                <div key={index} className="text-center">
+                  <div className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
                     {stat.number}
                   </div>
-                  <div className="text-gray-600 text-sm font-medium">
-                    {stat.label}
-                  </div>
+                  <div className="text-sm text-gray-400">{stat.label}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Enhanced Right - Chat Interface */}
-          <div className={`transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          {/* Right Content - n8n Chat Demo */}
+          <div className={`relative transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             <div className="relative">
-              {/* Enhanced Chat Container */}
-              <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden h-[450px] w-[380px] mx-auto transform hover:scale-105 transition-all duration-300">
-                {/* Enhanced Chat Header */}
-                <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 text-white">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-lg">Orrava AI Assistant</h3>
-                        <p className="text-blue-100 text-sm flex items-center">
-                          <span className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
-                          Online & Ready
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-blue-100 text-sm font-medium bg-white/10 px-3 py-1 rounded-full">
-                      Try it now
-                    </div>
+              {/* Glowing Border */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-2xl blur opacity-30 animate-pulse"></div>
+              
+              {/* Chat Container */}
+              <div className="relative bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700/50 p-6 h-[500px]">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-3 h-3 bg-red-400 rounded-full"></div>
+                    <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                    <div className="w-3 h-3 bg-green-400 rounded-full"></div>
                   </div>
+                  <div className="text-sm text-gray-400">@orrava_bot</div>
                 </div>
-
-                {/* Chat Interface */}
-                <div className="h-[calc(100%-88px)]">
+                
+                {/* n8n Chat Widget Container */}
+                <div className="h-[calc(100%-60px)]">
                   <Suspense fallback={<LoadingSpinner />}>
                     <EmbeddedChat />
                   </Suspense>
                 </div>
               </div>
 
-
+              {/* Floating Elements */}
+              <div className="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full animate-bounce"></div>
+              <div className="absolute -bottom-4 -left-4 w-6 h-6 bg-gradient-to-r from-pink-400 to-red-500 rounded-full animate-pulse"></div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+        <div className="w-6 h-10 border-2 border-gray-400 rounded-full flex justify-center">
+          <div className="w-1 h-3 bg-gradient-to-b from-cyan-400 to-purple-400 rounded-full mt-2 animate-bounce"></div>
         </div>
       </div>
     </section>

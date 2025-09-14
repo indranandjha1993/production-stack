@@ -4,13 +4,19 @@
   "description": "Build conversational AI agents that work seamlessly across web, WhatsApp, Telegram, and phone.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#8b5cf6",
-  "theme_color": "#8b5cf6",
+  "background_color": "#0f172a",
+  "theme_color": "#06b6d4",
   "icons": [
     {
-      "src": "/vite.svg",
+      "src": "/logo.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "32x32",
+      "type": "image/x-icon"
     }
   ]
 }
