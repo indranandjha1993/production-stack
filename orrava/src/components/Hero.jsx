@@ -91,7 +91,7 @@ export function Hero() {
           <div className={`transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
             <div className="relative">
               {/* Enhanced Chat Container */}
-              <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden h-[600px] transform hover:scale-105 transition-all duration-300">
+              <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden h-[450px] w-[380px] mx-auto transform hover:scale-105 transition-all duration-300">
                 {/* Enhanced Chat Header */}
                 <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 text-white">
                   <div className="flex items-center justify-between">
