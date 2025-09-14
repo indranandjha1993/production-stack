@@ -1,29 +1,23 @@
-import { useState, useEffect } from 'react'
-import { Navigation } from './components/Navigation'
-import { Hero } from './components/Hero'
-import { Features } from './components/Features'
-import { Pricing } from './components/Pricing'
-import { About } from './components/About'
-import { Footer } from './components/Footer'
+import { Navigation } from './components/layout/Navigation'
+import { Footer } from './components/layout/Footer'
+import { Hero } from './components/sections/Hero'
+import { Features } from './components/sections/Features'
+import { Pricing } from './components/sections/Pricing'
+import { About } from './components/sections/About'
+import { OrravaChat } from './components/ui/OrravaChat'
 
-function App() {
-  const [isLoaded, setIsLoaded] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 100)
-    return () => clearTimeout(timer)
-  }, [])
-
+export default function App() {
   return (
-    <div className={`min-h-screen bg-white transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
+    <div className="min-h-screen">
       <Navigation />
-      <Hero />
-      <Features />
-      <Pricing />
-      <About />
+      <main>
+        <Hero />
+        <Features />
+        <About />
+        <Pricing />
+      </main>
       <Footer />
+      <OrravaChat webhookUrl="https://n8n.orrava.in/webhook/0d9e1c2b-c7ed-4561-b479-165a6496d63f" />
     </div>
   )
 }
-
-export default App
