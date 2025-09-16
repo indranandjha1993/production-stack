@@ -27,6 +27,10 @@ docker run --rm -v ${COMPOSE_PROJECT_NAME}_n8n_data:/data -v "$BACKUP_DIR:/backu
 echo "Backing up Twenty data volume..."
 docker run --rm -v ${COMPOSE_PROJECT_NAME}_twenty_data:/data -v "$BACKUP_DIR:/backup" alpine tar czf /backup/twenty_data.tar.gz -C /data .
 
+# Backup MinIO data volume
+echo "Backing up MinIO data volume..."
+docker run --rm -v ${COMPOSE_PROJECT_NAME}_minio_data:/data -v "$BACKUP_DIR:/backup" alpine tar czf /backup/minio_data.tar.gz -C /data .
+
 # Clean old backups (keep last 30 days)
 find "$PROJECT_DIR/backups" -type d -name "20*" -mtime +${BACKUP_RETENTION_DAYS:-30} -exec rm -rf {} + 2>/dev/null || true
 

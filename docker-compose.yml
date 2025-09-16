@@ -12,6 +12,11 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "80:80"
       - "443:443"
@@ -44,6 +49,11 @@ services:
     image: postgres:${POSTGRES_VERSION:-16-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_postgres
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
     environment:
       POSTGRES_DB: ${N8N_DB_NAME:-n8n_db}
       POSTGRES_USER: ${N8N_DB_USER:-n8n_user}
@@ -77,6 +87,14 @@ services:
     image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_main
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
     environment:
       - N8N_HOST=${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}
       - N8N_PORT=${N8N_PORT:-5678}
@@ -119,7 +137,7 @@ services:
       - "traefik.http.routers.n8n.rule=Host(`${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.n8n.entrypoints=websecure"
       - "traefik.http.routers.n8n.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.n8n.middlewares=n8n-cors@file"
+      - "traefik.http.routers.n8n.middlewares=n8n-cors@file,compression@file"
       - "traefik.http.services.n8n.loadbalancer.server.port=${N8N_PORT:-5678}"
     volumes:
       - n8n_data:/home/node/.n8n
@@ -197,6 +215,11 @@ services:
     image: postgres:${POSTGRES_VERSION:-16-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_postgres
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
     environment:
       POSTGRES_DB: ${TWENTY_DB_NAME:-twenty_db}
       POSTGRES_USER: ${TWENTY_DB_USER:-twenty_user}
@@ -231,6 +254,14 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_crm
     restart: unless-stopped
     command: ["yarn", "start:prod"]
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
     environment:
       - SERVER_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
       - FRONT_BASE_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
@@ -261,7 +292,7 @@ services:
       - "traefik.http.routers.twenty.rule=Host(`${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.twenty.entrypoints=websecure"
       - "traefik.http.routers.twenty.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.twenty.middlewares=secure-headers@file"
+      - "traefik.http.routers.twenty.middlewares=secure-headers@file,compression@file"
       - "traefik.http.services.twenty.loadbalancer.server.port=${TWENTY_PORT:-3000}"
     volumes:
       - twenty_data:/app/packages/twenty-server/uploads
@@ -375,6 +406,41 @@ services:
       - storage-internal
 
   # =============================================================================
+  # MONITORING
+  # =============================================================================
+  prometheus:
+    image: prom/prometheus:${PROMETHEUS_VERSION:-latest}
+    container_name: ${COMPOSE_PROJECT_NAME}_prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - traefik-network
+      - n8n-internal
+      - twenty-internal
+      - storage-internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.prometheus.rule=Host(`metrics.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.prometheus.entrypoints=websecure"
+      - "traefik.http.routers.prometheus.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.prometheus.middlewares=auth@file"
+      - "traefik.http.services.prometheus.loadbalancer.server.port=9090"
+
+  # =============================================================================
   # ORRAVA AI AGENT PLATFORM
   # =============================================================================
   orrava:
@@ -392,7 +458,7 @@ services:
       - "traefik.http.routers.orrava.rule=Host(`${DOMAIN_NAME}`)"
       - "traefik.http.routers.orrava.entrypoints=websecure"
       - "traefik.http.routers.orrava.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.orrava.middlewares=secure-headers@file"
+      - "traefik.http.routers.orrava.middlewares=secure-headers@file,compression@file"
       - "traefik.http.services.orrava.loadbalancer.server.port=80"
     networks:
       - traefik-network
@@ -420,6 +486,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_twenty_redis_data
   minio_data:
     name: ${COMPOSE_PROJECT_NAME}_minio_data
+  prometheus_data:
+    name: ${COMPOSE_PROJECT_NAME}_prometheus_data
 
 # =============================================================================
 # NETWORKS
@@ -428,6 +496,7 @@ networks:
   n8n-internal:
     name: ${COMPOSE_PROJECT_NAME}_n8n_internal
     driver: bridge
+    internal: true
     ipam:
       config:
         - subnet: 172.21.0.0/16
