@@ -496,7 +496,6 @@ networks:
   n8n-internal:
     name: ${COMPOSE_PROJECT_NAME}_n8n_internal
     driver: bridge
-    internal: true
     ipam:
       config:
         - subnet: 172.21.0.0/16
