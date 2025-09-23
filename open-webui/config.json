@@ -1,0 +1,13 @@
+{
+  "name": "OrravaAI",
+  "version": "1.0.0",
+  "default_locale": "en-US",
+  "images": {
+    "icon": {
+      "url": "/static/favicon.png"
+    }
+  },
+  "ui": {
+    "title": "OrravaAI"
+  }
+}

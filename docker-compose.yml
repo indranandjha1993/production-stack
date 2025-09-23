@@ -459,6 +459,62 @@ services:
       timeout: 10s
       retries: 3
 
+  # =============================================================================
+  # OLLAMA - LOCAL LLM SERVER
+  # =============================================================================
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - internal-network
+      - traefik-network
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ollama.rule=Host(`ollama.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.ollama.entrypoints=websecure"
+      - "traefik.http.routers.ollama.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ollama.loadbalancer.server.port=11434"
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: ${COMPOSE_PROJECT_NAME}_open_webui
+    restart: unless-stopped
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:-ollama-secret-key-2024}
+      - WEBUI_NAME=OrravaAI
+      - DEFAULT_USER_ROLE=user
+      - ENABLE_SIGNUP=true
+      - WEBUI_AUTH=true
+      - ENABLE_LOGIN_FORM=true
+      - ENABLE_COMMUNITY_SHARING=false
+      - SHOW_ADMIN_DETAILS=false
+      - ENABLE_SIGNUP_OVERRIDE=true
+      - APP_NAME=OrravaAI
+      - WEBUI_TITLE=OrravaAI
+    volumes:
+      - open_webui_data:/app/backend/data
+      - ./open-webui/config.json:/app/backend/config.json:ro
+      - ./open-webui/custom.css:/app/backend/static/custom.css:ro
+    depends_on:
+      - ollama
+    networks:
+      - internal-network
+      - traefik-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ai.rule=Host(`ai.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.ai.entrypoints=websecure"
+      - "traefik.http.routers.ai.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ai.loadbalancer.server.port=8080"
+
 # =============================================================================
 # VOLUMES
 # =============================================================================
@@ -479,6 +535,10 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_minio_data
   prometheus_data:
     name: ${COMPOSE_PROJECT_NAME}_prometheus_data
+  ollama_data:
+    name: ${COMPOSE_PROJECT_NAME}_ollama_data
+  open_webui_data:
+    name: ${COMPOSE_PROJECT_NAME}_open_webui_data
 
 # =============================================================================
 # NETWORKS

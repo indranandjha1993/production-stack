@@ -1,0 +1,25 @@
+/* Hide Open WebUI branding */
+[data-testid="app-title"]:after {
+    content: "";
+}
+
+/* Replace title text */
+.text-lg.font-semibold:contains("Open WebUI") {
+    visibility: hidden;
+}
+
+.text-lg.font-semibold:contains("Open WebUI"):after {
+    content: "OrravaAI";
+    visibility: visible;
+}
+
+/* Hide any reference to Open WebUI */
+*:contains("Open WebUI") {
+    text-indent: -9999px;
+}
+
+*:contains("Open WebUI"):after {
+    content: "OrravaAI";
+    text-indent: 0;
+    display: block;
+}
