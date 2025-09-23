@@ -13,6 +13,8 @@ Production-ready multi-service architecture with automatic SSL, reverse proxy, a
 │ • Load Balancer │    │ • PostgreSQL    │    │ • API           │
 │ • Rate Limiting │    │ • Redis         │    │ • PostgreSQL    │
 └─────────────────┘    └─────────────────┘    │ • Redis         │
+                                              │ • Open WebUI    │
+                                              │ • Ollama AI     │
                                               └─────────────────┘
 ```
 
@@ -40,9 +42,13 @@ openssl rand -hex 32  # Use for REFRESH_TOKEN_SECRET
 
 Update the corresponding variables in `.env`.
 
-### 3. Deploy
+### 3. Deploy with Makefile
 
 ```bash
+# Deploy all services
+make deploy
+
+# Or use traditional method
 ./scripts/deploy.sh
 ```
 
@@ -52,6 +58,47 @@ Update the corresponding variables in `.env`.
 ./scripts/setup-cron.sh
 ```
 
+## 🎯 Management Interface
+
+### Makefile Commands
+
+The stack includes an elegant Makefile for easy management:
+
+```bash
+# Show all available commands
+make help
+
+# Quick status check
+make quick-status
+
+# Deploy and monitor
+make deploy
+make status
+make memory
+
+# Maintenance
+make backup
+make clean
+make update
+
+# Security
+make security
+make audit
+```
+
+**Key Management Commands:**
+
+| Command | Description |
+|---------|-------------|
+| `make deploy` | Deploy all services |
+| `make status` | Show service status |
+| `make memory` | Memory usage by service |
+| `make logs` | View all logs |
+| `make backup` | Create backup |
+| `make restore BACKUP=date` | Restore from backup |
+| `make clean` | Clean unused resources |
+| `make watch` | Real-time monitoring |
+
 ## 🌐 Service URLs
 
 After deployment, services are available at:
@@ -59,6 +106,7 @@ After deployment, services are available at:
 - **Traefik Dashboard**: `https://traefik.your-domain.com` (admin/secret)
 - **n8n Automation**: `https://n8n.your-domain.com`
 - **Twenty CRM**: `https://crm.your-domain.com`
+- **AI Interface**: `https://ai.your-domain.com` (Open WebUI + Ollama)
 - **MinIO Storage API**: `https://storage.your-domain.com`
 - **MinIO Console**: `https://storage-console.your-domain.com` (admin/SecureMinIO2025)
 
@@ -111,20 +159,78 @@ MINIO_ROOT_PASSWORD=SecureMinIO2025
 
 - **Health Checks**: All services monitored
 - **Automated Backups**: Daily database backups with 30-day retention
-- **Resource Limits**: Memory limits for Redis instances
+- **Resource Limits**: Optimized memory limits for all services
 - **Logging**: Structured logging with health monitoring
 - **Graceful Restarts**: Zero-downtime deployments
+- **Swap Memory**: 2GB emergency buffer for high-load scenarios
+
+## 🔧 Resource Optimization
+
+### Memory Limits (Optimized)
+
+| Service | Memory Limit | Reservation | Usage |
+|---------|-------------|-------------|-------|
+| Twenty CRM | 1.5GB | 512MB | ~18% |
+| Open WebUI | 1GB | 256MB | ~31% |
+| n8n Main | 1GB | 512MB | ~21% |
+| n8n Workers | 512MB each | 256MB | ~35% |
+| PostgreSQL | 512MB each | - | ~8% |
+
+### Disk Usage
+
+- **Total Volumes**: ~4.2GB
+- **AI Models**: 3.8GB (Ollama + Open WebUI)
+- **Databases**: 155MB combined
+- **Build Cache**: Cleaned (8GB freed)
 
 ## 🔧 Management Commands
 
-### Deploy/Update Services
+### Makefile Interface (Recommended)
 ```bash
-./scripts/deploy.sh
+# Deployment
+make deploy          # Full deployment
+make start           # Start services
+make stop            # Stop services
+make restart         # Restart services
+
+# Monitoring
+make status          # Service status
+make health          # Health checks
+make memory          # Memory usage
+make resources       # Resource usage
+make logs            # All logs
+make watch           # Real-time monitoring
+
+# Maintenance
+make update          # Update services
+make backup          # Create backup
+make restore BACKUP=20240923_140000  # Restore
+make clean           # Clean resources
+make clean-all       # Deep clean
+
+# Security
+make security        # Security scan
+make audit           # System audit
+make secrets         # Check secrets
 ```
 
-### Manual Backup
+### Traditional Commands
 ```bash
+# Deploy/Update Services
+./scripts/deploy.sh
+
+# Manual Backup
 ./scripts/backup.sh
+
+# View Logs
+docker compose logs -f
+make logs-twenty     # Twenty CRM logs
+make logs-n8n        # n8n logs
+make logs-traefik    # Traefik logs
+
+# Service Status
+docker compose ps
+make status          # Better formatted
 ```
 
 ### MinIO Storage Management
@@ -145,23 +251,6 @@ MINIO_ROOT_PASSWORD=SecureMinIO2025
 ./scripts/minio-client.sh admin info
 ```
 
-### View Logs
-```bash
-# All services
-docker compose logs -f
-
-# Specific service
-docker logs production-stack_traefik
-docker logs production-stack_n8n_main
-docker logs production-stack_twenty_crm
-```
-
-### Service Status
-```bash
-docker compose ps
-docker compose top
-```
-
 ## 🗄️ Backup System
 
 - **Schedule**: Daily at 2 AM
@@ -170,14 +259,38 @@ docker compose top
 - **Contents**: Database dumps + application data
 - **Monitoring**: Logs to `/var/log/docker-backup.log`
 
-### Restore Example
+### Backup & Restore
 ```bash
-# Restore n8n database
+# Create backup
+make backup
+
+# List available backups
+ls -la backups/
+
+# Restore from specific backup
+make restore BACKUP=20240923_140000
+
+# Traditional restore
 gunzip < backups/20240910_020000/n8n_db.sql.gz | \
   docker exec -i production-stack_n8n_postgres psql -U n8n_user -d n8n_db
 ```
 
 ## 🚨 Troubleshooting
+
+### Quick Diagnostics
+```bash
+# System overview
+make info
+
+# Service health
+make health
+
+# Resource usage
+make resources
+
+# Error logs
+make logs-error
+```
 
 ### SSL Issues
 ```bash
@@ -191,35 +304,60 @@ nslookup your-domain.com
 ### Service Issues
 ```bash
 # Check service health
-docker compose ps
+make status
 
 # View specific logs
-docker logs production-stack_service_name --tail 50
+make logs-twenty
+make logs-n8n
+make logs-traefik
+
+# Container shell access
+make shell-twenty
+make shell-n8n
+make shell-postgres
 ```
 
-### Backup Issues
+### Memory Issues
 ```bash
-# Check backup logs
-tail -f /var/log/docker-backup.log
+# Check memory usage
+make memory
 
-# Test manual backup
-./scripts/backup.sh
+# System memory
+free -h
+
+# Clean resources
+make clean
 ```
 
 ## 📋 Requirements
 
 - Docker Engine 20.10+
 - Docker Compose 2.0+
-- 2GB+ RAM, 10GB+ disk space
+- Make utility (`apt install make`)
+- 8GB+ RAM (optimized for 7.8GB)
+- 20GB+ disk space
 - Ports 80, 443 open to internet
 - Domain pointing to server IP
 
 ## 🔄 Updates
 
 ```bash
-# Pull latest images and restart
+# Update all services (Makefile)
+make update
+
+# Traditional method
 docker compose pull
 ./scripts/deploy.sh
 ```
 
-This production setup provides enterprise-grade reliability, security, and scalability for your automation and CRM needs.
+## 🎯 Recent Improvements
+
+- ✅ **Elegant Makefile Interface** - Professional management commands
+- ✅ **Memory Optimization** - Proper resource limits for all services
+- ✅ **Swap Memory** - 2GB emergency buffer added
+- ✅ **Disk Cleanup** - 8GB build cache freed
+- ✅ **AI Integration** - Open WebUI + Ollama for AI capabilities
+- ✅ **Enhanced Monitoring** - Real-time resource tracking
+- ✅ **Security Auditing** - Built-in security checks
+
+This production setup provides enterprise-grade reliability, security, and scalability for your automation and CRM needs with professional management tools.
