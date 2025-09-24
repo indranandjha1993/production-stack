@@ -6,6 +6,11 @@ api:
   dashboard: true
   insecure: false
 
+metrics:
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true
+
 ping: {}
 
 entryPoints:

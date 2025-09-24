@@ -408,6 +408,87 @@ services:
   # =============================================================================
   # MONITORING
   # =============================================================================
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_cadvisor
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks:
+      - traefik-network
+      - internal-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cadvisor.rule=Host(`cadvisor.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.cadvisor.entrypoints=websecure"
+      - "traefik.http.routers.cadvisor.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.cadvisor.middlewares=auth@file"
+      - "traefik.http.services.cadvisor.loadbalancer.server.port=8080"
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_postgres_exporter
+    restart: unless-stopped
+    environment:
+      - DATA_SOURCE_NAME=postgresql://${N8N_DB_USER:-n8n_user}:${DB_PASSWORD}@n8n-postgres:5432/${N8N_DB_NAME:-n8n_db}?sslmode=disable
+    networks:
+      - internal-network
+    depends_on:
+      - n8n-postgres
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_redis_exporter
+    restart: unless-stopped
+    environment:
+      - REDIS_ADDR=redis://n8n-redis:6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    networks:
+      - internal-network
+    depends_on:
+      - n8n-redis
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_node_exporter
+    restart: unless-stopped
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks:
+      - internal-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=https://grafana.${DOMAIN_NAME}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - internal-network
+      - traefik-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=letsencrypt"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+
   prometheus:
     image: prom/prometheus:${PROMETHEUS_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_prometheus
@@ -504,7 +585,6 @@ services:
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
       - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:-ollama-secret-key-2024}
-      - WEBUI_NAME=OrravaAI
       - DEFAULT_USER_ROLE=user
       - ENABLE_SIGNUP=true
       - WEBUI_AUTH=true
@@ -512,12 +592,8 @@ services:
       - ENABLE_COMMUNITY_SHARING=false
       - SHOW_ADMIN_DETAILS=false
       - ENABLE_SIGNUP_OVERRIDE=true
-      - APP_NAME=OrravaAI
-      - WEBUI_TITLE=OrravaAI
     volumes:
       - open_webui_data:/app/backend/data
-      - ./open-webui/config.json:/app/backend/config.json:ro
-      - ./open-webui/custom.css:/app/backend/static/custom.css:ro
     depends_on:
       - ollama
     networks:
@@ -548,6 +624,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_twenty_redis_data
   minio_data:
     name: ${COMPOSE_PROJECT_NAME}_minio_data
+  grafana_data:
+    name: ${COMPOSE_PROJECT_NAME}_grafana_data
   prometheus_data:
     name: ${COMPOSE_PROJECT_NAME}_prometheus_data
   ollama_data:
