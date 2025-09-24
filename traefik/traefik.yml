@@ -37,6 +37,7 @@ certificatesResolvers:
     acme:
       email: indranandjha0@gmail.com
       storage: /certs/acme.json
+      keyType: EC256
       httpChallenge:
         entryPoint: web
 
