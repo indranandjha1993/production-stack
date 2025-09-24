@@ -88,6 +88,11 @@ services:
     image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_n8n_main
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     deploy:
       resources:
         limits:
@@ -258,6 +263,11 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}_twenty_crm
     restart: unless-stopped
     command: ["yarn", "start:prod"]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     deploy:
       resources:
         limits:
@@ -413,6 +423,11 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}_cadvisor
     restart: unless-stopped
     privileged: true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -503,8 +518,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 256M
-          cpus: '0.3'
+          memory: 512M
+          cpus: '0.5'
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
