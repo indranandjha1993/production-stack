@@ -4,6 +4,25 @@
 
 services:
   # =============================================================================
+  # SSL CERTIFICATE MANAGER
+  # =============================================================================
+  ssl-init:
+    image: alpine:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_ssl_init
+    restart: "no"
+    command: >
+      sh -c "
+      mkdir -p /certs &&
+      touch /certs/acme.json &&
+      chmod 600 /certs/acme.json &&
+      echo 'SSL certificates initialized'
+      "
+    volumes:
+      - ./traefik/certs:/certs
+    networks:
+      - internal-network
+
+  # =============================================================================
   # TRAEFIK REVERSE PROXY
   # =============================================================================
   traefik:
@@ -37,6 +56,9 @@ services:
     networks:
       - traefik-network
       - internal-network
+    depends_on:
+      ssl-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/ping"]
       interval: 30s
@@ -53,8 +75,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
-          cpus: '0.5'
+          memory: 300M
+          cpus: '0.15'
+        reservations:
+          memory: 128M
+          cpus: '0.05'
     environment:
       POSTGRES_DB: ${N8N_DB_NAME:-n8n_db}
       POSTGRES_USER: ${N8N_DB_USER:-n8n_user}
@@ -96,11 +121,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1G
-          cpus: '1.0'
+          memory: 800M
+          cpus: '0.4'
         reservations:
-          memory: 512M
-          cpus: '0.5'
+          memory: 400M
+          cpus: '0.2'
     environment:
       - N8N_HOST=${N8N_SUBDOMAIN:-n8n}.${DOMAIN_NAME}
       - N8N_PORT=${N8N_PORT:-5678}
@@ -211,11 +236,11 @@ services:
       replicas: ${N8N_WORKER_REPLICAS:-2}
       resources:
         limits:
-          memory: 512M
-          cpus: '0.5'
+          memory: 200M
+          cpus: '0.1'
         reservations:
-          memory: 256M
-          cpus: '0.25'
+          memory: 100M
+          cpus: '0.02'
 
   # =============================================================================
   # TWENTY CRM PLATFORM
@@ -227,8 +252,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
-          cpus: '0.5'
+          memory: 300M
+          cpus: '0.15'
+        reservations:
+          memory: 128M
+          cpus: '0.05'
     environment:
       POSTGRES_DB: ${TWENTY_DB_NAME:-twenty_db}
       POSTGRES_USER: ${TWENTY_DB_USER:-twenty_user}
@@ -271,11 +299,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1.5G
-          cpus: '1.0'
+          memory: 1G
+          cpus: '0.4'
         reservations:
           memory: 512M
-          cpus: '0.5'
+          cpus: '0.2'
     environment:
       - SERVER_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
       - FRONT_BASE_URL=https://${TWENTY_SUBDOMAIN:-crm}.${DOMAIN_NAME}
@@ -426,8 +454,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 256M
-          cpus: '0.3'
+          memory: 50M
+          cpus: '0.05'
+        reservations:
+          memory: 32M
+          cpus: '0.01'
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -518,8 +549,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
-          cpus: '0.5'
+          memory: 150M
+          cpus: '0.05'
+        reservations:
+          memory: 64M
+          cpus: '0.01'
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -577,7 +611,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 4G
+          memory: 3G
+          cpus: '0.6'
+        reservations:
+          memory: 1G
+          cpus: '0.1'
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.ollama.rule=Host(`ollama.${DOMAIN_NAME}`)"
@@ -593,10 +631,10 @@ services:
       resources:
         limits:
           memory: 1G
-          cpus: '1.0'
+          cpus: '0.2'
         reservations:
           memory: 256M
-          cpus: '0.5'
+          cpus: '0.05'
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
       - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:-ollama-secret-key-2024}
