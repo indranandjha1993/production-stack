@@ -586,8 +586,11 @@ services:
       - "traefik.http.routers.orrava.rule=Host(`${DOMAIN_NAME}`)"
       - "traefik.http.routers.orrava.entrypoints=websecure"
       - "traefik.http.routers.orrava.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.orrava.middlewares=secure-headers@file,compression@file"
+      - "traefik.http.routers.orrava.middlewares=secure-headers@file,compression@file,orrava-nocache"
       - "traefik.http.services.orrava.loadbalancer.server.port=80"
+      - "traefik.http.middlewares.orrava-nocache.headers.customresponseheaders.Cache-Control=no-cache, no-store, must-revalidate"
+      - "traefik.http.middlewares.orrava-nocache.headers.customresponseheaders.Pragma=no-cache"
+      - "traefik.http.middlewares.orrava-nocache.headers.customresponseheaders.Expires=0"
     networks:
       - traefik-network
     healthcheck:
