@@ -26,10 +26,13 @@ ENV_FILE := .env
 # =============================================================================
 help: ## Show this help message
 	@echo "$(CYAN)Production Stack Management$(RESET)"
-	@echo "$(YELLOW)Usage: make [target]$(RESET)"
+	@echo "$(YELLOW)Usage: make [target] [PULL=true]$(RESET)"
 	@echo ""
 	@echo "$(GREEN)🚀 DEPLOYMENT$(RESET)"
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🚀/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ""
+	@echo "$(GREEN)🔄 SERVICE RESTARTS$(RESET)"
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🔄/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(GREEN)📊 MONITORING$(RESET)"
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*📊/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -39,6 +42,11 @@ help: ## Show this help message
 	@echo ""
 	@echo "$(GREEN)🛡️ SECURITY$(RESET)"
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🛡️/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ""
+	@echo "$(YELLOW)Examples:$(RESET)"
+	@echo "  make restart-n8n              # Restart n8n with current images"
+	@echo "  make restart-n8n PULL=true    # Restart n8n with latest images"
+	@echo "  make restart-crm PULL=true    # Restart CRM with latest images"
 
 info: ## 📊 Show system information
 	@echo "$(CYAN)=== SYSTEM INFO ===$(RESET)"
@@ -187,6 +195,99 @@ secrets: ## 🛡️ Check for exposed secrets
 	else \
 		echo "No .env file found"; \
 	fi
+
+# =============================================================================
+# INDIVIDUAL SERVICE RESTARTS
+# =============================================================================
+restart-n8n: ## 🔄 Restart n8n stack (main + workers) [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting n8n stack...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull n8n; \
+	fi
+	@docker compose up -d --build --force-recreate n8n n8n-worker
+	@echo "$(GREEN)✅ n8n stack restarted!$(RESET)"
+
+restart-crm: ## 🔄 Restart Twenty CRM stack (main + workers) [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting Twenty CRM stack...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull twenty; \
+	fi
+	@docker compose up -d --build --force-recreate twenty twenty-worker
+	@echo "$(GREEN)✅ Twenty CRM stack restarted!$(RESET)"
+
+restart-n8n-db: ## 🔄 Restart n8n PostgreSQL [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting n8n PostgreSQL...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull n8n-postgres; \
+	fi
+	@docker compose up -d --force-recreate n8n-postgres
+	@echo "$(GREEN)✅ n8n PostgreSQL restarted!$(RESET)"
+
+restart-crm-db: ## 🔄 Restart Twenty CRM PostgreSQL [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting Twenty CRM PostgreSQL...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull twenty-postgres; \
+	fi
+	@docker compose up -d --force-recreate twenty-postgres
+	@echo "$(GREEN)✅ Twenty CRM PostgreSQL restarted!$(RESET)"
+
+restart-traefik: ## 🔄 Restart Traefik proxy [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting Traefik...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull traefik; \
+	fi
+	@docker compose up -d --force-recreate traefik
+	@echo "$(GREEN)✅ Traefik restarted!$(RESET)"
+
+restart-storage: ## 🔄 Restart MinIO storage [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting MinIO storage...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull minio; \
+	fi
+	@docker compose up -d --force-recreate minio
+	@echo "$(GREEN)✅ MinIO storage restarted!$(RESET)"
+
+restart-ai: ## 🔄 Restart AI stack (Ollama + WebUI) [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting AI stack...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull ollama open-webui; \
+	fi
+	@docker compose up -d --build --force-recreate ollama open-webui
+	@echo "$(GREEN)✅ AI stack restarted!$(RESET)"
+
+restart-monitoring: ## 🔄 Restart monitoring stack [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting monitoring stack...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull cadvisor prometheus grafana node-exporter postgres-exporter redis-exporter; \
+	fi
+	@docker compose up -d --force-recreate cadvisor prometheus grafana node-exporter postgres-exporter redis-exporter
+	@echo "$(GREEN)✅ Monitoring stack restarted!$(RESET)"
+
+restart-redis: ## 🔄 Restart Redis instances [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting Redis instances...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull n8n-redis twenty-redis; \
+	fi
+	@docker compose up -d --force-recreate n8n-redis twenty-redis
+	@echo "$(GREEN)✅ Redis instances restarted!$(RESET)"
+
+restart-orrava: ## 🔄 Restart Orrava platform [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting Orrava platform...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull orrava; \
+	fi
+	@docker compose up -d --build --force-recreate orrava
+	@echo "$(GREEN)✅ Orrava platform restarted!$(RESET)"
 
 # =============================================================================
 # DEVELOPMENT
