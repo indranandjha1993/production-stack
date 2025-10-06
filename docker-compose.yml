@@ -452,7 +452,7 @@ services:
   # MONITORING
   # =============================================================================
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
+    image: gcr.io/cadvisor/cadvisor:${CADVISOR_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_cadvisor
     restart: unless-stopped
     privileged: true
@@ -475,14 +475,14 @@ services:
       - internal-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.cadvisor.rule=Host(`cadvisor.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.cadvisor.rule=Host(`${CADVISOR_SUBDOMAIN:-cadvisor}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.cadvisor.entrypoints=websecure"
       - "traefik.http.routers.cadvisor.tls.certresolver=letsencrypt"
       - "traefik.http.routers.cadvisor.middlewares=auth@file"
       - "traefik.http.services.cadvisor.loadbalancer.server.port=8080"
 
   postgres-exporter:
-    image: prometheuscommunity/postgres-exporter:latest
+    image: prometheuscommunity/postgres-exporter:${POSTGRES_EXPORTER_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_postgres_exporter
     restart: unless-stopped
     environment:
@@ -493,7 +493,7 @@ services:
       - n8n-postgres
 
   redis-exporter:
-    image: oliver006/redis_exporter:latest
+    image: oliver006/redis_exporter:${REDIS_EXPORTER_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_redis_exporter
     restart: unless-stopped
     environment:
@@ -505,7 +505,7 @@ services:
       - n8n-redis
 
   node-exporter:
-    image: prom/node-exporter:latest
+    image: prom/node-exporter:${NODE_EXPORTER_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_node_exporter
     restart: unless-stopped
     command:
@@ -521,13 +521,13 @@ services:
       - internal-network
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:${GRAFANA_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_grafana
     restart: unless-stopped
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
       - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_SERVER_ROOT_URL=https://grafana.${DOMAIN_NAME}
+      - GF_SERVER_ROOT_URL=https://${GRAFANA_SUBDOMAIN:-grafana}.${DOMAIN_NAME}
     volumes:
       - grafana_data:/var/lib/grafana
     networks:
@@ -535,7 +535,7 @@ services:
       - traefik-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.grafana.rule=Host(`grafana.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.grafana.rule=Host(`${GRAFANA_SUBDOMAIN:-grafana}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.grafana.entrypoints=websecure"
       - "traefik.http.routers.grafana.tls.certresolver=letsencrypt"
       - "traefik.http.services.grafana.loadbalancer.server.port=3000"
@@ -567,7 +567,7 @@ services:
       - internal-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.prometheus.rule=Host(`metrics.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.prometheus.rule=Host(`${PROMETHEUS_SUBDOMAIN:-metrics}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.prometheus.entrypoints=websecure"
       - "traefik.http.routers.prometheus.tls.certresolver=letsencrypt"
       - "traefik.http.routers.prometheus.middlewares=auth@file"
@@ -608,7 +608,7 @@ services:
   # OLLAMA - LOCAL LLM SERVER
   # =============================================================================
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:${OLLAMA_VERSION:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}_ollama
     restart: unless-stopped
     volumes:
@@ -626,13 +626,13 @@ services:
           cpus: '0.1'
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ollama.rule=Host(`ollama.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.ollama.rule=Host(`${OLLAMA_SUBDOMAIN:-ollama}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.ollama.entrypoints=websecure"
       - "traefik.http.routers.ollama.tls.certresolver=letsencrypt"
       - "traefik.http.services.ollama.loadbalancer.server.port=11434"
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:${OPEN_WEBUI_VERSION:-main}
     container_name: ${COMPOSE_PROJECT_NAME}_open_webui
     restart: unless-stopped
     deploy:
@@ -662,7 +662,7 @@ services:
       - traefik-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ai.rule=Host(`ai.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.ai.rule=Host(`${OPEN_WEBUI_SUBDOMAIN:-ai}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.ai.entrypoints=websecure"
       - "traefik.http.routers.ai.tls.certresolver=letsencrypt"
       - "traefik.http.services.ai.loadbalancer.server.port=8080"
