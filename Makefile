@@ -44,7 +44,7 @@ help: ## Show this help message
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🛡️/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(YELLOW)Examples:$(RESET)"
-	@echo "  make restart-n8n              # Restart n8n with current images"
+	@echo "  make deploy                    # Deploy all services"
 	@echo "  make restart-n8n PULL=true    # Restart n8n with latest images"
 	@echo "  make restart-crm PULL=true    # Restart CRM with latest images"
 
@@ -61,8 +61,7 @@ info: ## 📊 Show system information
 # =============================================================================
 deploy: ## 🚀 Deploy all services
 	@echo "$(GREEN)🚀 Deploying production stack...$(RESET)"
-	@docker compose pull
-	@docker compose up -d
+	@docker compose up -d --build
 	@echo "$(GREEN)✅ Deployment complete!$(RESET)"
 	@make status
 
@@ -90,6 +89,14 @@ down: ## 🚀 Stop and remove containers
 status: ## 📊 Show service status
 	@echo "$(CYAN)=== SERVICE STATUS ===$(RESET)"
 	@docker compose ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+
+validate: ## 🔍 Validate data integrity
+	@echo "$(GREEN)🔍 Validating data integrity...$(RESET)"
+	@./scripts/validate-data.sh
+
+verify-data-safety: ## 🔒 Verify no data will be lost with custom Dockerfiles
+	@echo "$(GREEN)🔒 Verifying data preservation...$(RESET)"
+	@./scripts/verify-no-data-loss.sh
 
 health: ## 📊 Check service health
 	@echo "$(CYAN)=== HEALTH CHECK ===$(RESET)"
@@ -141,22 +148,52 @@ logs-traefik: ## 📊 Show Traefik logs
 update: ## 🔧 Update all services
 	@echo "$(YELLOW)🔄 Updating services...$(RESET)"
 	@docker compose pull
-	@docker compose up -d
+	@docker compose up -d --build
 	@make clean
 	@echo "$(GREEN)✅ Update complete!$(RESET)"
 
-backup: ## 🔧 Create backup
-	@echo "$(YELLOW)💾 Creating backup...$(RESET)"
+backup: ## 🗄️ Create complete system backup
+	@echo "$(GREEN)🗄️ Creating system backup...$(RESET)"
 	@./scripts/backup.sh
-	@echo "$(GREEN)✅ Backup complete!$(RESET)"
 
-restore: ## 🔧 Restore from backup (usage: make restore BACKUP=20240923_140000)
-	@if [ -z "$(BACKUP)" ]; then \
-		echo "$(RED)❌ Please specify backup: make restore BACKUP=20240923_140000$(RESET)"; \
-		exit 1; \
+backup-schedule: ## ⏰ Setup automated backup schedule
+	@echo "$(GREEN)⏰ Setting up backup schedule...$(RESET)"
+	@./scripts/setup-backup-schedule.sh
+
+backup-list: ## 📋 List available backups
+	@echo "$(BLUE)📋 Available backups:$(RESET)"
+	@ls -la backups/ 2>/dev/null | grep "^d" | grep "20" | awk '{print $$9 "\t" $$6 " " $$7 " " $$8}' | sort -r | head -10
+
+backup-config: ## ⚙️ Configure backup settings (usage: make backup-config RETENTION=15 SCHEDULE="0 3 * * *")
+	@if [ -n "$(RETENTION)" ]; then \
+		./scripts/backup-config.sh retention $(RETENTION); \
 	fi
-	@echo "$(YELLOW)🔄 Restoring from backup $(BACKUP)...$(RESET)"
-	@./scripts/restore.sh $(BACKUP)
+	@if [ -n "$(SCHEDULE)" ]; then \
+		./scripts/backup-config.sh schedule "$(SCHEDULE)"; \
+	fi
+	@if [ -n "$(MAXCOUNT)" ]; then \
+		./scripts/backup-config.sh maxcount $(MAXCOUNT); \
+	fi
+	@./scripts/backup-config.sh show
+
+backup-clean: ## 🧹 Clean old backups manually
+	@echo "$(YELLOW)🧹 Cleaning old backups...$(RESET)"
+	@if [ -n "$(BACKUP_RETENTION_DAYS)" ]; then \
+		find backups/ -type d -name "20*" -mtime +$(BACKUP_RETENTION_DAYS) -exec rm -rf {} + 2>/dev/null || true; \
+		echo "$(GREEN)✅ Cleaned backups older than $(BACKUP_RETENTION_DAYS) days$(RESET)"; \
+	else \
+		echo "$(RED)❌ BACKUP_RETENTION_DAYS not set in .env$(RESET)"; \
+	fi
+
+restore: ## 🔄 Restore from backup (usage: make restore BACKUP=20241006_120000)
+	@if [ -z "$(BACKUP)" ]; then \
+		echo "$(RED)❌ Usage: make restore BACKUP=backup_id$(RESET)"; \
+		echo "$(YELLOW)Available backups:$(RESET)"; \
+		ls -la backups/ 2>/dev/null | grep "^d" | grep "20" | awk '{print $$9}' | sort -r | head -5; \
+	else \
+		echo "$(GREEN)🔄 Restoring from backup: $(BACKUP)$(RESET)"; \
+		./scripts/restore.sh $(BACKUP); \
+	fi
 
 clean: ## 🔧 Clean unused Docker resources
 	@echo "$(YELLOW)🧹 Cleaning unused resources...$(RESET)"
@@ -205,7 +242,7 @@ restart-n8n: ## 🔄 Restart n8n stack (main + workers) [PULL=true for latest im
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
 		docker compose pull n8n; \
 	fi
-	@docker compose up -d --build --force-recreate n8n n8n-worker
+	@docker compose up -d --force-recreate n8n n8n-worker
 	@echo "$(GREEN)✅ n8n stack restarted!$(RESET)"
 
 restart-crm: ## 🔄 Restart Twenty CRM stack (main + workers) [PULL=true for latest images]
@@ -214,7 +251,7 @@ restart-crm: ## 🔄 Restart Twenty CRM stack (main + workers) [PULL=true for la
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
 		docker compose pull twenty; \
 	fi
-	@docker compose up -d --build --force-recreate twenty twenty-worker
+	@docker compose up -d --force-recreate twenty twenty-worker
 	@echo "$(GREEN)✅ Twenty CRM stack restarted!$(RESET)"
 
 restart-n8n-db: ## 🔄 Restart n8n PostgreSQL [PULL=true for latest images]
@@ -259,7 +296,7 @@ restart-ai: ## 🔄 Restart AI stack (Ollama + WebUI) [PULL=true for latest imag
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
 		docker compose pull ollama open-webui; \
 	fi
-	@docker compose up -d --build --force-recreate ollama open-webui
+	@docker compose up -d --force-recreate ollama open-webui
 	@echo "$(GREEN)✅ AI stack restarted!$(RESET)"
 
 restart-monitoring: ## 🔄 Restart monitoring stack [PULL=true for latest images]

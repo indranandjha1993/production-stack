@@ -7,8 +7,8 @@ WORKDIR /app
 # Add package files
 COPY package*.json ./
 
-# Install dependencies with clean install
-RUN npm ci --only=production && npm cache clean --force
+# Install all dependencies (including devDependencies for build)
+RUN npm ci && npm cache clean --force
 
 # Copy source code
 COPY . .

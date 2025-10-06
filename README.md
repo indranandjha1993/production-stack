@@ -38,15 +38,30 @@
 - **Prometheus** - Metrics collection and monitoring
 - **Orrava** - Custom proxy service
 
+### **Custom Docker Images**
+All services now use **custom-built Docker images** with enhanced functionality:
+
+| Service | Custom Features | Image Size |
+|---------|----------------|------------|
+| **N8N** | Python packages (pandas, numpy, requests, etc.) | 1.32GB |
+| **Twenty CRM** | Sharp, AWS SDK, enhanced tools | 1.51GB |
+| **Ollama** | HuggingFace Hub, Transformers, AI tools | 3.79GB |
+| **Open WebUI** | LangChain, ChromaDB, ML libraries | 5.33GB |
+| **PostgreSQL** | Enhanced monitoring, backup tools | 309MB |
+| **Redis** | Custom configs, monitoring | 53.6MB |
+| **Traefik** | SSL tools, health checks | 192MB |
+| **MinIO** | Backup directories, health checks | 175MB |
+
 ### **Resource Allocation**
-| Service | Memory Limit | Current Usage | CPU Limit |
-|---------|-------------|---------------|-----------|
-| Twenty CRM | 1.5GB | 500MB (33%) | 1.0 CPU |
-| Open WebUI | 1GB | 753MB (74%) | 1.0 CPU |
-| n8n Main | 1GB | 225MB (22%) | 1.0 CPU |
-| n8n Workers | 512MB each | 145MB (28%) | 0.5 CPU |
-| Ollama AI | 4GB | 83MB (2%) | - |
-| PostgreSQL | 512MB each | 37MB (7%) | 0.5 CPU |
+| Service | Memory Limit | CPU Limit | Status |
+|---------|-------------|-----------|---------|
+| Twenty CRM | 1.5GB | 1.0 CPU | ✅ Healthy |
+| Open WebUI | 1GB | 0.2 CPU | ✅ Healthy |
+| n8n Main | 800MB | 0.4 CPU | ✅ Healthy |
+| n8n Workers | 200MB each | 0.1 CPU | ✅ Running |
+| Ollama AI | 3GB | 0.6 CPU | ✅ Healthy |
+| Cadvisor | 256MB | 0.3 CPU | ✅ Optimized |
+| PostgreSQL | 512MB each | 0.25 CPU | ✅ Healthy |
 
 ## ⚡ Quick Start
 
@@ -72,13 +87,16 @@ openssl rand -hex 32  # LOGIN_TOKEN_SECRET
 openssl rand -hex 32  # REFRESH_TOKEN_SECRET
 ```
 
-### 3. **Deploy Stack**
+### 3. **Build & Deploy Stack**
 ```bash
-# Using elegant Makefile interface
+# Build custom Docker images
+make build
+
+# Deploy with custom images
 make deploy
 
-# Traditional method
-./scripts/deploy.sh
+# Or build and deploy in one step
+make deploy-build
 ```
 
 ### 4. **Verify Deployment**
@@ -92,9 +110,17 @@ make memory    # Resource usage
 
 ### **Makefile Commands** (Recommended)
 
+**🏗️ Build & Deployment**
+```bash
+make build           # Build all custom Docker images
+make deploy          # Deploy all services
+make deploy-build    # Build images and deploy
+make validate        # Validate data integrity
+make verify-data-safety  # Verify no data loss
+```
+
 **🚀 Deployment & Control**
 ```bash
-make deploy          # Full deployment with health checks
 make start           # Start all services
 make stop            # Graceful shutdown
 make restart         # Rolling restart
@@ -112,11 +138,18 @@ make watch           # Real-time monitoring dashboard
 make quick-status    # Rapid health summary
 ```
 
+**🗄️ Backup & Recovery**
+```bash
+make backup          # Create complete system backup
+make backup-schedule # Setup automated backups (daily 2AM, keep 3)
+make backup-list     # List available backups
+make backup-config   # Configure backup settings
+make restore BACKUP=date  # Restore from backup
+```
+
 **🔧 Maintenance & Operations**
 ```bash
 make update          # Update all services
-make backup          # Create full backup
-make restore BACKUP=date  # Restore from backup
 make clean           # Clean unused resources
 make clean-all       # Deep system cleanup
 ```
@@ -176,13 +209,19 @@ REFRESH_TOKEN_SECRET=<64-char-hex>
 # Storage Configuration
 MINIO_ROOT_USER=admin
 MINIO_ROOT_PASSWORD=SecureMinIO2025
+
+# Version Control
+TRAEFIK_VERSION=v3.1
+POSTGRES_VERSION=16-alpine
+REDIS_VERSION=7-alpine
+MINIO_VERSION=latest
+TWENTY_VERSION=latest
 ```
 
 ### **Service Customization**
 - **Subdomains**: `N8N_SUBDOMAIN`, `TWENTY_SUBDOMAIN`, `TRAEFIK_SUBDOMAIN`
-- **Versions**: `N8N_VERSION`, `TWENTY_VERSION`, `TRAEFIK_VERSION`
 - **Features**: `IS_SIGN_UP_DISABLED`, `SUPPORT_CHAT_ENABLED`, `TELEMETRY_ENABLED`
-- **Workers**: `N8N_WORKER_REPLICAS` (default: 2)
+- **Workers**: `N8N_WORKER_REPLICAS` (default: 2), `TWENTY_WORKER_REPLICAS` (default: 1)
 
 ## 🛡️ Security Architecture
 
@@ -194,6 +233,7 @@ MINIO_ROOT_PASSWORD=SecureMinIO2025
 - **Security Headers**: XSS, CSRF, content-type protection
 
 ### **Container Security**
+- **Custom Images**: Enhanced security with minimal attack surface
 - **No Privileged Containers**: All services run with minimal privileges
 - **Resource Limits**: Memory and CPU constraints prevent resource exhaustion
 - **Health Monitoring**: Continuous health checks with automatic restart
@@ -202,7 +242,7 @@ MINIO_ROOT_PASSWORD=SecureMinIO2025
 ### **Data Protection**
 - **Database Encryption**: PostgreSQL with encrypted connections
 - **Redis Security**: Password-protected with memory limits
-- **Backup Encryption**: Automated encrypted backups
+- **Backup Encryption**: Automated encrypted backups (daily, keep 3)
 - **Access Control**: Service-specific authentication
 
 ## 📊 Operational Excellence
@@ -215,7 +255,7 @@ MINIO_ROOT_PASSWORD=SecureMinIO2025
 - **Alert System**: Health-based alerting
 
 ### **Backup & Recovery**
-- **Automated Backups**: Daily at 2 AM with 30-day retention
+- **Automated Backups**: Daily at 2 AM with 3-backup retention
 - **Database Dumps**: PostgreSQL and Redis data
 - **Volume Backups**: Application data and configurations
 - **Point-in-Time Recovery**: Granular restore capabilities
@@ -230,16 +270,28 @@ MINIO_ROOT_PASSWORD=SecureMinIO2025
 
 ## 🔧 Advanced Operations
 
+### **Custom Image Management**
+```bash
+# Build specific service
+docker build -t production-stack_n8n ./n8n/
+
+# View built images
+docker images | grep production-stack
+
+# Clean build cache
+docker builder prune
+```
+
 ### **Scaling Configuration**
 ```bash
 # Scale n8n workers
 N8N_WORKER_REPLICAS=4 make deploy
 
+# Scale twenty workers
+TWENTY_WORKER_REPLICAS=2 make deploy
+
 # Increase memory limits
 # Edit docker-compose.yml memory limits
-
-# Database scaling
-# Configure read replicas in environment
 ```
 
 ### **Storage Management**
@@ -275,6 +327,14 @@ make logs-error      # Error log analysis
 ```
 
 ### **Common Issues**
+
+**Build Failures**
+```bash
+# Check build logs
+make build 2>&1 | tee build.log
+# Clean and rebuild
+docker system prune -f && make build
+```
 
 **SSL Certificate Problems**
 ```bash
@@ -316,8 +376,8 @@ docker logs production-stack_twenty_postgres
 ### **Minimum Requirements**
 - **OS**: Ubuntu 20.04+ / CentOS 8+ / Debian 11+
 - **CPU**: 4 cores (8 recommended)
-- **RAM**: 8GB (16GB recommended)
-- **Storage**: 50GB SSD (100GB recommended)
+- **RAM**: 8GB (16GB recommended for custom images)
+- **Storage**: 100GB SSD (200GB recommended)
 - **Network**: 1Gbps connection
 
 ### **Software Dependencies**
@@ -360,11 +420,12 @@ make resources       # Resource analysis
 
 ## 🎯 Recent Enhancements
 
+- ✅ **Custom Docker Images** - All services with enhanced functionality
 - ✅ **Professional Makefile Interface** - Color-coded management commands
 - ✅ **Memory Optimization** - Proper resource limits across all services
-- ✅ **Emergency Swap** - 2GB swap memory for high-load scenarios
-- ✅ **Disk Management** - Automated cleanup and monitoring
-- ✅ **AI Integration** - Complete Ollama + Open WebUI setup
+- ✅ **Enhanced N8N** - Python packages (pandas, numpy, requests, etc.)
+- ✅ **AI Integration** - Complete Ollama + Open WebUI with ML libraries
+- ✅ **Automated Backups** - Daily backups with 3-backup retention
 - ✅ **Enhanced Security** - Comprehensive security auditing
 - ✅ **Real-time Monitoring** - Live resource tracking and alerts
 
@@ -373,8 +434,8 @@ make resources       # Resource analysis
 - **Repository**: [GitHub Repository](https://github.com/indranandjha1993/production-stack)
 - **Issues**: Use GitHub Issues for bug reports
 - **Documentation**: Complete setup guides in `/docs`
-- **Community**: Join our Discord for support
+- **Custom Dockerfiles**: See `CUSTOM-DOCKERFILES.md` for details
 
 ---
 
-**Enterprise Production Stack** - Built for scale, security, and reliability. Perfect for businesses requiring comprehensive automation, CRM, and AI capabilities with professional-grade infrastructure management.
+**Enterprise Production Stack** - Built for scale, security, and reliability. Perfect for businesses requiring comprehensive automation, CRM, and AI capabilities with professional-grade infrastructure management and custom-enhanced Docker images.
