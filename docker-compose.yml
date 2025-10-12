@@ -152,6 +152,7 @@ services:
       - N8N_CORS_ORIGIN=${N8N_CORS_ORIGIN}
       - N8N_WEBHOOK_CORS_ORIGIN=${N8N_WEBHOOK_CORS_ORIGIN}
       - N8N_TRUST_PROXY=${N8N_TRUST_PROXY:-true}
+      - N8N_PROXY_HOPS=1
       - NODE_FUNCTION_ALLOW_BUILTIN=crypto,fs,path,url,querystring
       - NODE_FUNCTION_ALLOW_EXTERNAL=
       # MinIO S3 Storage (requires n8n license)
