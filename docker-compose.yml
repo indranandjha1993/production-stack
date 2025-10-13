@@ -555,6 +555,8 @@ services:
       - '--web.console.libraries=/etc/prometheus/console_libraries'
       - '--web.console.templates=/etc/prometheus/consoles'
       - '--storage.tsdb.retention.time=3d'
+      - '--storage.tsdb.retention.size=300MB'
+      - '--storage.tsdb.wal-compression'
       - '--web.enable-lifecycle'
     deploy:
       resources:
