@@ -153,6 +153,10 @@ services:
       - N8N_WEBHOOK_CORS_ORIGIN=${N8N_WEBHOOK_CORS_ORIGIN}
       - N8N_TRUST_PROXY=${N8N_TRUST_PROXY:-true}
       - N8N_PROXY_HOPS=1
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - N8N_GIT_NODE_DISABLE_BARE_REPOS=true
+      - OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=true
       - NODE_FUNCTION_ALLOW_BUILTIN=crypto,fs,path,url,querystring
       - NODE_FUNCTION_ALLOW_EXTERNAL=
       # MinIO S3 Storage (requires n8n license)
@@ -209,6 +213,9 @@ services:
       - N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info}
       - NODE_ENV=${ENVIRONMENT:-production}
       - EXECUTIONS_MODE=queue
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - N8N_GIT_NODE_DISABLE_BARE_REPOS=true
       - NODE_FUNCTION_ALLOW_BUILTIN=crypto,fs,path,url,querystring
       - NODE_FUNCTION_ALLOW_EXTERNAL=
       # MinIO S3 Storage (requires n8n license)
