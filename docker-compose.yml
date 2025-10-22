@@ -568,7 +568,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 150M
+          memory: 256M
           cpus: '0.05'
         reservations:
           memory: 64M
@@ -652,7 +652,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1G
+          memory: 1.5G
           cpus: '0.2'
         reservations:
           memory: 256M
