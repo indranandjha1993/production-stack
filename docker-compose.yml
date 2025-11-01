@@ -643,6 +643,7 @@ services:
       - "traefik.http.routers.ollama.rule=Host(`${OLLAMA_SUBDOMAIN:-ollama}.${DOMAIN_NAME}`)"
       - "traefik.http.routers.ollama.entrypoints=websecure"
       - "traefik.http.routers.ollama.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ollama.middlewares=auth@file"
       - "traefik.http.services.ollama.loadbalancer.server.port=11434"
 
   open-webui:
@@ -667,6 +668,8 @@ services:
       - ENABLE_COMMUNITY_SHARING=false
       - SHOW_ADMIN_DETAILS=false
       - ENABLE_SIGNUP_OVERRIDE=true
+      - ENABLE_API_KEY=true
+      - ENABLE_ADMIN_EXPORT=true
     volumes:
       - open_webui_data:/app/backend/data
     depends_on:
