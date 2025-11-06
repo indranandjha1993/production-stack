@@ -29,19 +29,22 @@ help: ## Show this help message
 	@echo "$(YELLOW)Usage: make [target] [PULL=true]$(RESET)"
 	@echo ""
 	@echo "$(GREEN)🚀 DEPLOYMENT$(RESET)"
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🚀/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## .*🚀/ {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(GREEN)🔄 SERVICE RESTARTS$(RESET)"
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🔄/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## .*🔄/ {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ""
+	@echo "$(GREEN)🗄️ BACKUP & RECOVERY$(RESET)"
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## .*🗄️/ {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(GREEN)📊 MONITORING$(RESET)"
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*📊/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## .*📊/ {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(GREEN)🔧 MAINTENANCE$(RESET)"
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🔧/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## .*🔧/ {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(GREEN)🛡️ SECURITY$(RESET)"
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## .*🛡️/ {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## .*🛡️/ {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "$(YELLOW)Examples:$(RESET)"
 	@echo "  make deploy                    # Deploy all services"
@@ -90,11 +93,11 @@ status: ## 📊 Show service status
 	@echo "$(CYAN)=== SERVICE STATUS ===$(RESET)"
 	@docker compose ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
 
-validate: ## 🔍 Validate data integrity
+validate: ## 🔧 Validate data integrity
 	@echo "$(GREEN)🔍 Validating data integrity...$(RESET)"
 	@./scripts/validate-data.sh
 
-verify-data-safety: ## 🔒 Verify no data will be lost with custom Dockerfiles
+verify-data-safety: ## 🔧 Verify no data will be lost with custom Dockerfiles
 	@echo "$(GREEN)🔒 Verifying data preservation...$(RESET)"
 	@./scripts/verify-no-data-loss.sh
 
@@ -159,15 +162,15 @@ backup: ## 🗄️ Create complete system backup
 	@echo "$(GREEN)🗄️ Creating system backup...$(RESET)"
 	@./scripts/backup.sh
 
-backup-schedule: ## ⏰ Setup automated backup schedule
+backup-schedule: ## 🗄️ Setup automated backup schedule
 	@echo "$(GREEN)⏰ Setting up backup schedule...$(RESET)"
 	@./scripts/setup-backup-schedule.sh
 
-backup-list: ## 📋 List available backups
+backup-list: ## 🗄️ List available backups
 	@echo "$(BLUE)📋 Available backups:$(RESET)"
 	@ls -la backups/ 2>/dev/null | grep "^d" | grep "20" | awk '{print $$9 "\t" $$6 " " $$7 " " $$8}' | sort -r | head -10
 
-backup-config: ## ⚙️ Configure backup settings (usage: make backup-config RETENTION=15 SCHEDULE="0 3 * * *")
+backup-config: ## 🗄️ Configure backup settings (usage: make backup-config RETENTION=15 SCHEDULE="0 3 * * *")
 	@if [ -n "$(RETENTION)" ]; then \
 		./scripts/backup-config.sh retention $(RETENTION); \
 	fi
@@ -179,7 +182,7 @@ backup-config: ## ⚙️ Configure backup settings (usage: make backup-config RE
 	fi
 	@./scripts/backup-config.sh show
 
-backup-clean: ## 🧹 Clean old backups manually
+backup-clean: ## 🗄️ Clean old backups manually
 	@echo "$(YELLOW)🧹 Cleaning old backups...$(RESET)"
 	@if [ -n "$(BACKUP_RETENTION_DAYS)" ]; then \
 		find backups/ -type d -name "20*" -mtime +$(BACKUP_RETENTION_DAYS) -exec rm -rf {} + 2>/dev/null || true; \
@@ -188,7 +191,7 @@ backup-clean: ## 🧹 Clean old backups manually
 		echo "$(RED)❌ BACKUP_RETENTION_DAYS not set in .env$(RESET)"; \
 	fi
 
-restore: ## 🔄 Restore from backup (usage: make restore BACKUP=20241006_120000)
+restore: ## 🗄️ Restore from backup (usage: make restore BACKUP=20241006_120000)
 	@if [ -z "$(BACKUP)" ]; then \
 		echo "$(RED)❌ Usage: make restore BACKUP=backup_id$(RESET)"; \
 		echo "$(YELLOW)Available backups:$(RESET)"; \
@@ -243,7 +246,7 @@ restart-n8n: ## 🔄 Restart n8n stack (main + workers) [PULL=true for latest im
 	@echo "$(YELLOW)🔄 Restarting n8n stack...$(RESET)"
 	@if [ "$(PULL)" = "true" ]; then \
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull n8n; \
+		docker compose pull n8n n8n-worker; \
 	fi
 	@docker compose up -d --force-recreate n8n n8n-worker
 	@echo "$(GREEN)✅ n8n stack restarted!$(RESET)"
@@ -252,7 +255,7 @@ restart-crm: ## 🔄 Restart Twenty CRM stack (main + workers) [PULL=true for la
 	@echo "$(YELLOW)🔄 Restarting Twenty CRM stack...$(RESET)"
 	@if [ "$(PULL)" = "true" ]; then \
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull twenty; \
+		docker compose pull twenty twenty-worker; \
 	fi
 	@docker compose up -d --force-recreate twenty twenty-worker
 	@echo "$(GREEN)✅ Twenty CRM stack restarted!$(RESET)"
@@ -322,10 +325,6 @@ restart-redis: ## 🔄 Restart Redis instances [PULL=true for latest images]
 
 restart-orrava: ## 🔄 Restart Orrava platform [PULL=true for latest images]
 	@echo "$(YELLOW)🔄 Restarting Orrava platform...$(RESET)"
-	@if [ "$(PULL)" = "true" ]; then \
-		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull orrava; \
-	fi
 	@docker compose up -d --build --force-recreate orrava
 	@echo "$(GREEN)✅ Orrava platform restarted!$(RESET)"
 
@@ -337,6 +336,15 @@ restart-vpn: ## 🔄 Restart OpenVPN Access Server [PULL=true for latest images]
 	fi
 	@docker compose up -d --force-recreate openvpn-as
 	@echo "$(GREEN)✅ OpenVPN Access Server restarted!$(RESET)"
+
+restart-pgadmin: ## 🔄 Restart PgAdmin web client [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting PgAdmin...$(RESET)"
+	@if [ "$(PULL)" = "true" ]; then \
+		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
+		docker compose pull pgadmin; \
+	fi
+	@docker compose up -d --force-recreate pgadmin
+	@echo "$(GREEN)✅ PgAdmin restarted!$(RESET)"
 
 # =============================================================================
 # DEVELOPMENT
@@ -353,11 +361,11 @@ shell-postgres: ## 🔧 Open PostgreSQL shell
 shell-vpn: ## 🔧 Open shell in OpenVPN container
 	@docker compose exec openvpn-as /bin/bash
 
-vpn-password: ## 🔑 Get OpenVPN admin password
+vpn-password: ## 🔧 Get OpenVPN admin password
 	@echo "$(CYAN)=== OPENVPN ADMIN PASSWORD ===$(RESET)"
 	@docker logs production-stack_openvpn_as 2>&1 | grep "Auto-generated pass" | tail -1
 
-vpn-reset-password: ## 🔑 Reset OpenVPN admin password (usage: make vpn-reset-password PASSWORD=newpass)
+vpn-reset-password: ## 🔧 Reset OpenVPN admin password (usage: make vpn-reset-password PASSWORD=newpass)
 	@if [ -z "$(PASSWORD)" ]; then \
 		echo "$(RED)❌ Usage: make vpn-reset-password PASSWORD=your-new-password$(RESET)"; \
 	else \
@@ -366,7 +374,7 @@ vpn-reset-password: ## 🔑 Reset OpenVPN admin password (usage: make vpn-reset-
 		echo "$(GREEN)✅ Password reset successfully to: $(PASSWORD)$(RESET)"; \
 	fi
 
-vpn-set-default-password: ## 🔑 Set OpenVPN password to SecureVPN2025
+vpn-set-default-password: ## 🔧 Set OpenVPN password to SecureVPN2025
 	@docker exec -it production-stack_openvpn_as sacli --user "openvpn" --new_pass "SecureVPN2025" SetLocalPassword
 	@docker exec -it production-stack_openvpn_as sacli start
 	@echo "$(GREEN)✅ Password set to: SecureVPN2025$(RESET)"
