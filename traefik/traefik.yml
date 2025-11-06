@@ -2,6 +2,9 @@ global:
   checkNewVersion: false
   sendAnonymousUsage: false
 
+serversTransport:
+  insecureSkipVerify: true
+
 api:
   dashboard: true
   insecure: false
