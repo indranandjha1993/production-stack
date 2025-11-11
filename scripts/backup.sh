@@ -33,7 +33,9 @@ log() {
 # Function to check service health
 check_service_health() {
     local service=$1
-    if docker ps --format "table {{.Names}}\t{{.Status}}" | grep -q "${COMPOSE_PROJECT_NAME}_${service}.*healthy\|${COMPOSE_PROJECT_NAME}_${service}.*Up"; then
+    # Convert service name to actual container name format
+    local container_name="${COMPOSE_PROJECT_NAME}_${service//-/_}"
+    if docker ps --format "table {{.Names}}\t{{.Status}}" | grep -q "${container_name}.*healthy\|${container_name}.*Up"; then
         return 0
     else
         return 1
@@ -211,13 +213,13 @@ sleep 15
 if [ -f "$BACKUP_DIR/n8n_db.sql.gz" ]; then
     echo "Restoring N8N database..."
     gunzip < "$BACKUP_DIR/n8n_db.sql.gz" | \
-        docker exec -i production-stack_n8n_postgres psql -U n8n_user -d n8n_db
+        docker exec -i production-stack_n8n-postgres psql -U n8n_user -d n8n_db
 fi
 
 if [ -f "$BACKUP_DIR/twenty_db.sql.gz" ]; then
     echo "Restoring Twenty database..."
     gunzip < "$BACKUP_DIR/twenty_db.sql.gz" | \
-        docker exec -i production-stack_twenty_postgres psql -U twenty_user -d twenty_db
+        docker exec -i production-stack_twenty-postgres psql -U twenty_user -d twenty_db
 fi
 
 # Stop databases for volume restore
@@ -285,23 +287,27 @@ chmod +x "$BACKUP_DIR/restore.sh"
     echo "2. Or: cd $PROJECT_DIR && ./scripts/restore-complete.sh $BACKUP_TIMESTAMP"
 } > "$BACKUP_DIR/verification.txt"
 
-# Cleanup old backups with configurable retention
-log "${BLUE}🧹 Cleanup old backups...${NC}"
+# Cleanup old backups with configurable retention (only if AUTO_BACKUP is enabled)
+if [ "${AUTO_BACKUP:-false}" = "true" ]; then
+    log "${BLUE}🧹 Cleanup old backups...${NC}"
 
-# Cleanup by days (default: 30 days)
-if [ -n "${BACKUP_RETENTION_DAYS:-}" ] && [ "${BACKUP_RETENTION_DAYS}" -gt 0 ]; then
-    find "$PROJECT_DIR/backups" -type d -name "20*" -mtime +${BACKUP_RETENTION_DAYS} -exec rm -rf {} + 2>/dev/null || true
-    log "${GREEN}✅ Cleaned backups older than ${BACKUP_RETENTION_DAYS} days${NC}"
-fi
-
-# Cleanup by count (keep only N most recent)
-if [ -n "${BACKUP_MAX_COUNT:-}" ] && [ "${BACKUP_MAX_COUNT}" -gt 0 ]; then
-    backup_count=$(ls -1d "$PROJECT_DIR/backups"/20* 2>/dev/null | wc -l)
-    if [ "$backup_count" -gt "${BACKUP_MAX_COUNT}" ]; then
-        excess=$((backup_count - BACKUP_MAX_COUNT))
-        ls -1d "$PROJECT_DIR/backups"/20* 2>/dev/null | head -n "$excess" | xargs rm -rf
-        log "${GREEN}✅ Kept only ${BACKUP_MAX_COUNT} most recent backups${NC}"
+    # Cleanup by days (default: 30 days)
+    if [ -n "${BACKUP_RETENTION_DAYS:-}" ] && [ "${BACKUP_RETENTION_DAYS}" -gt 0 ]; then
+        find "$PROJECT_DIR/backups" -type d -name "20*" -mtime +${BACKUP_RETENTION_DAYS} -exec rm -rf {} + 2>/dev/null || true
+        log "${GREEN}✅ Cleaned backups older than ${BACKUP_RETENTION_DAYS} days${NC}"
     fi
+
+    # Cleanup by count (keep only N most recent)
+    if [ -n "${BACKUP_MAX_COUNT:-}" ] && [ "${BACKUP_MAX_COUNT}" -gt 0 ]; then
+        backup_count=$(ls -1d "$PROJECT_DIR/backups"/20* 2>/dev/null | wc -l)
+        if [ "$backup_count" -gt "${BACKUP_MAX_COUNT}" ]; then
+            excess=$((backup_count - BACKUP_MAX_COUNT))
+            ls -1d "$PROJECT_DIR/backups"/20* 2>/dev/null | sort | head -n "$excess" | xargs rm -rf
+            log "${GREEN}✅ Kept only ${BACKUP_MAX_COUNT} most recent backups${NC}"
+        fi
+    fi
+else
+    log "${YELLOW}ℹ️ AUTO_BACKUP disabled - keeping all backups${NC}"
 fi
 
 # Final summary

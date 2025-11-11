@@ -154,12 +154,12 @@ if [ -f "$RESTORE_PATH/n8n_db.sql.gz" ]; then
     log "${YELLOW}📦 Restoring N8N database...${NC}"
     
     # Drop and recreate database for clean restore
-    docker exec "${COMPOSE_PROJECT_NAME}_n8n_postgres" psql -U n8n_user -d postgres -c "DROP DATABASE IF EXISTS n8n_db;"
-    docker exec "${COMPOSE_PROJECT_NAME}_n8n_postgres" psql -U n8n_user -d postgres -c "CREATE DATABASE n8n_db;"
+    docker exec "${COMPOSE_PROJECT_NAME}_n8n-postgres" psql -U n8n_user -d postgres -c "DROP DATABASE IF EXISTS n8n_db;"
+    docker exec "${COMPOSE_PROJECT_NAME}_n8n-postgres" psql -U n8n_user -d postgres -c "CREATE DATABASE n8n_db;"
     
     # Restore data
     gunzip < "$RESTORE_PATH/n8n_db.sql.gz" | \
-        docker exec -i "${COMPOSE_PROJECT_NAME}_n8n_postgres" psql -U n8n_user -d n8n_db
+        docker exec -i "${COMPOSE_PROJECT_NAME}_n8n-postgres" psql -U n8n_user -d n8n_db
     
     log "${GREEN}✅ N8N database restored${NC}"
 else
@@ -171,12 +171,12 @@ if [ -f "$RESTORE_PATH/twenty_db.sql.gz" ]; then
     log "${YELLOW}📦 Restoring Twenty database...${NC}"
     
     # Drop and recreate database for clean restore
-    docker exec "${COMPOSE_PROJECT_NAME}_twenty_postgres" psql -U twenty_user -d postgres -c "DROP DATABASE IF EXISTS twenty_db;"
-    docker exec "${COMPOSE_PROJECT_NAME}_twenty_postgres" psql -U twenty_user -d postgres -c "CREATE DATABASE twenty_db;"
+    docker exec "${COMPOSE_PROJECT_NAME}_twenty-postgres" psql -U twenty_user -d postgres -c "DROP DATABASE IF EXISTS twenty_db;"
+    docker exec "${COMPOSE_PROJECT_NAME}_twenty-postgres" psql -U twenty_user -d postgres -c "CREATE DATABASE twenty_db;"
     
     # Restore data
     gunzip < "$RESTORE_PATH/twenty_db.sql.gz" | \
-        docker exec -i "${COMPOSE_PROJECT_NAME}_twenty_postgres" psql -U twenty_user -d twenty_db
+        docker exec -i "${COMPOSE_PROJECT_NAME}_twenty-postgres" psql -U twenty_user -d twenty_db
     
     log "${GREEN}✅ Twenty database restored${NC}"
 else
@@ -186,6 +186,7 @@ fi
 # Phase 3: Stop databases for volume restore
 log "${BLUE}💾 Phase 3: Volume restore...${NC}"
 docker compose stop
+sleep 10  # Wait for containers to fully stop
 
 # Restore data volumes
 volumes_to_restore=(

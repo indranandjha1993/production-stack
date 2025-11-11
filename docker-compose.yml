@@ -714,40 +714,7 @@ services:
       - n8n-postgres
       - twenty-postgres
 
-  # =============================================================================
-  # OPENVPN ACCESS SERVER
-  # =============================================================================
-  openvpn-as:
-    image: openvpn/openvpn-as:${OPENVPN_VERSION:-latest}
-    container_name: ${COMPOSE_PROJECT_NAME}_openvpn_as
-    restart: unless-stopped
-    privileged: true
-    cap_add:
-      - NET_ADMIN
-      - MKNOD
-    devices:
-      - /dev/net/tun
-    ports:
-      - "1194:1194/udp"
-    volumes:
-      - openvpn_data:/openvpn
-    networks:
-      - traefik-network
-      - internal-network
-    labels:
-      - "traefik.enable=true"
-      # OpenVPN Web UI (handles both admin and client)
-      - "traefik.http.routers.openvpn.rule=Host(`${OPENVPN_CLIENT_SUBDOMAIN:-vpn}.${DOMAIN_NAME}`)"
-      - "traefik.http.routers.openvpn.entrypoints=websecure"
-      - "traefik.http.routers.openvpn.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.openvpn.service=openvpn"
-      - "traefik.http.services.openvpn.loadbalancer.server.port=943"
-      - "traefik.http.services.openvpn.loadbalancer.server.scheme=https"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -k -f https://localhost:943/admin || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+
 
 
 # =============================================================================
@@ -778,8 +745,6 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_open_webui_data
   pgadmin_data:
     name: ${COMPOSE_PROJECT_NAME}_pgadmin_data
-  openvpn_data:
-    name: ${COMPOSE_PROJECT_NAME}_openvpn_data
 
 # =============================================================================
 # NETWORKS

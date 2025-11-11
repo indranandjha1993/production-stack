@@ -145,8 +145,7 @@ logs-twenty: ## 📊 Show Twenty CRM logs
 logs-traefik: ## 📊 Show Traefik logs
 	@docker compose logs -f traefik
 
-logs-vpn: ## 📊 Show OpenVPN logs
-	@docker compose logs -f openvpn-as
+
 
 # =============================================================================
 # MAINTENANCE
@@ -328,14 +327,7 @@ restart-orrava: ## 🔄 Restart Orrava platform [PULL=true for latest images]
 	@docker compose up -d --build --force-recreate orrava
 	@echo "$(GREEN)✅ Orrava platform restarted!$(RESET)"
 
-restart-vpn: ## 🔄 Restart OpenVPN Access Server [PULL=true for latest images]
-	@echo "$(YELLOW)🔄 Restarting OpenVPN Access Server...$(RESET)"
-	@if [ "$(PULL)" = "true" ]; then \
-		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull openvpn-as; \
-	fi
-	@docker compose up -d --force-recreate openvpn-as
-	@echo "$(GREEN)✅ OpenVPN Access Server restarted!$(RESET)"
+
 
 restart-pgadmin: ## 🔄 Restart PgAdmin web client [PULL=true for latest images]
 	@echo "$(YELLOW)🔄 Restarting PgAdmin...$(RESET)"
@@ -358,26 +350,13 @@ shell-twenty: ## 🔧 Open shell in Twenty CRM container
 shell-postgres: ## 🔧 Open PostgreSQL shell
 	@docker compose exec n8n-postgres psql -U n8n_user -d n8n_db
 
-shell-vpn: ## 🔧 Open shell in OpenVPN container
-	@docker compose exec openvpn-as /bin/bash
 
-vpn-password: ## 🔧 Get OpenVPN admin password
-	@echo "$(CYAN)=== OPENVPN ADMIN PASSWORD ===$(RESET)"
-	@docker logs production-stack_openvpn_as 2>&1 | grep "Auto-generated pass" | tail -1
 
-vpn-reset-password: ## 🔧 Reset OpenVPN admin password (usage: make vpn-reset-password PASSWORD=newpass)
-	@if [ -z "$(PASSWORD)" ]; then \
-		echo "$(RED)❌ Usage: make vpn-reset-password PASSWORD=your-new-password$(RESET)"; \
-	else \
-		docker exec -it production-stack_openvpn_as sacli --user "openvpn" --new_pass "$(PASSWORD)" SetLocalPassword; \
-		docker exec -it production-stack_openvpn_as sacli start; \
-		echo "$(GREEN)✅ Password reset successfully to: $(PASSWORD)$(RESET)"; \
-	fi
 
-vpn-set-default-password: ## 🔧 Set OpenVPN password to SecureVPN2025
-	@docker exec -it production-stack_openvpn_as sacli --user "openvpn" --new_pass "SecureVPN2025" SetLocalPassword
-	@docker exec -it production-stack_openvpn_as sacli start
-	@echo "$(GREEN)✅ Password set to: SecureVPN2025$(RESET)"
+
+
+
+
 
 # =============================================================================
 # NETWORK
@@ -390,8 +369,6 @@ network: ## 📊 Show network information
 	@echo "Traefik: https://traefik.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
 	@echo "n8n: https://n8n.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
 	@echo "Twenty CRM: https://crm.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
-	@echo "VPN: https://vpn.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
-	@echo "VPN Admin: https://vpn.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)/admin"
 
 ports: ## 📊 Show exposed ports
 	@echo "$(CYAN)=== EXPOSED PORTS ===$(RESET)"
