@@ -1,14 +1,14 @@
-// Layout components
+// Layout Components
 export { Navigation } from './layout/Navigation'
 export { Footer } from './layout/Footer'
 
-// Section components  
+// Section Components
 export { Hero } from './sections/Hero'
 export { Features } from './sections/Features'
-export { Pricing } from './sections/Pricing'
 export { About } from './sections/About'
+export { Pricing } from './sections/Pricing'
 
-// UI components
+// UI Components
 export { Button } from './ui/Button'
 export { Container } from './ui/Container'
 export { OrravaChat } from './ui/OrravaChat'

@@ -8,14 +8,7 @@ export default defineConfig({
     port: 3000
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom']
-        }
-      }
-    },
-    sourcemap: false,
-    minify: 'terser'
+    outDir: 'dist',
+    sourcemap: false
   }
 })

@@ -5,14 +5,6 @@
 http:
   middlewares:
     # =============================================================================
-    # WEBSOCKET MIDDLEWARE
-    # =============================================================================
-    websocket-headers:
-      headers:
-        customRequestHeaders:
-          X-Forwarded-Proto: "https"
-    
-    # =============================================================================
     # AUTHENTICATION MIDDLEWARE
     # =============================================================================
     auth:
@@ -50,6 +42,7 @@ http:
         forceSTSHeader: true
         contentTypeNosniff: true
         browserXssFilter: true
+        frameDeny: true
         
         # Custom Security Headers
         customResponseHeaders:
@@ -106,6 +99,17 @@ http:
       compress:
         excludedContentTypes:
           - "text/event-stream"
+    
+    # =============================================================================
+    # IP ALLOWLIST MIDDLEWARE (for admin services)
+    # =============================================================================
+    ip-allowlist:
+      ipAllowList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "10.0.0.0/8"
+          - "172.16.0.0/12"
+          - "192.168.0.0/16"
     
     # =============================================================================
     # ERROR PAGES MIDDLEWARE

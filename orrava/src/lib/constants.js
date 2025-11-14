@@ -57,9 +57,3 @@ export const PRICING_PLANS = [
     features: ['Unlimited conversations', 'Custom AI training', 'White-label solution', 'Dedicated support', 'Advanced integrations']
   }
 ]
-
-export const NAVIGATION_ITEMS = [
-  { id: 'features', label: 'Features' },
-  { id: 'pricing', label: 'Pricing' },
-  { id: 'about', label: 'About' }
-]

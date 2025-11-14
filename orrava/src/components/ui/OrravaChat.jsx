@@ -26,7 +26,6 @@ export function OrravaChat({ webhookUrl, className = '' }) {
     setInput('')
     setIsLoading(true)
 
-    // Add empty bot message for streaming
     const botMessageId = Date.now()
     const botMessage = { 
       role: 'assistant', 
@@ -77,19 +76,16 @@ export function OrravaChat({ webhookUrl, className = '' }) {
           }
         }
       } else {
-        console.error('Webhook error:', response.status, response.statusText)
-        const errorText = await response.text()
         setMessages(prev => prev.map(msg => 
           msg.id === botMessageId 
-            ? { ...msg, content: `Error ${response.status}: ${errorText}` }
+            ? { ...msg, content: `Error: Unable to connect to AI service` }
             : msg
         ))
       }
     } catch (error) {
-      console.error('Network error:', error)
       setMessages(prev => prev.map(msg => 
         msg.id === botMessageId 
-          ? { ...msg, content: `Network error: ${error.message}` }
+          ? { ...msg, content: `Network error: Please try again` }
           : msg
       ))
     } finally {
@@ -113,7 +109,6 @@ export function OrravaChat({ webhookUrl, className = '' }) {
       'fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-lg shadow-2xl border flex flex-col z-50',
       className
     )}>
-      {/* Header */}
       <div className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white p-4 rounded-t-lg flex justify-between items-center">
         <h3 className="font-semibold">Orrava Assistant</h3>
         <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white">
@@ -121,7 +116,6 @@ export function OrravaChat({ webhookUrl, className = '' }) {
         </button>
       </div>
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
           <div className="text-gray-500 text-center py-8">
@@ -159,7 +153,6 @@ export function OrravaChat({ webhookUrl, className = '' }) {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
       <form onSubmit={sendMessage} className="p-4 border-t">
         <div className="flex space-x-2">
           <input

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Container } from '../ui/Container'
 import { Button } from '../ui/Button'
 import { APP_CONFIG } from '../../lib/constants'
@@ -15,7 +16,9 @@ export function Hero() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg">Start Building</Button>
-            <Button variant="secondary" size="lg">View Demo</Button>
+            <Link to="/demo">
+              <Button variant="secondary" size="lg">View Demo</Button>
+            </Link>
           </div>
         </div>
       </Container>
