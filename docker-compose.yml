@@ -606,15 +606,15 @@ services:
       - "traefik.http.routers.orrava.entrypoints=websecure"
       - "traefik.http.routers.orrava.tls.certresolver=letsencrypt"
       - "traefik.http.routers.orrava.middlewares=secure-headers@file,compression@file,orrava-nocache"
-      - "traefik.http.routers.orrava.priority=1000"
-      - "traefik.http.services.orrava.loadbalancer.server.port=80"
+      - "traefik.http.routers.orrava.priority=2000"
+      - "traefik.http.services.orrava.loadbalancer.server.port=3000"
       - "traefik.http.middlewares.orrava-nocache.headers.customresponseheaders.Cache-Control=no-cache, no-store, must-revalidate"
       - "traefik.http.middlewares.orrava-nocache.headers.customresponseheaders.Pragma=no-cache"
       - "traefik.http.middlewares.orrava-nocache.headers.customresponseheaders.Expires=0"
     networks:
       - traefik-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:80/health || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://0.0.0.0:3000 || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3

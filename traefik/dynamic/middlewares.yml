@@ -58,7 +58,7 @@ http:
           Content-Security-Policy: "upgrade-insecure-requests"
           
           # Additional Security
-          Permissions-Policy: "geolocation=(), microphone=(), camera=()"
+          Permissions-Policy: "geolocation=*, microphone=*, camera=*"
           Referrer-Policy: "strict-origin-when-cross-origin"
     
     # =============================================================================

@@ -1,41 +1,36 @@
-# Orrava - AI Agents Reimagined
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-A modern React application for building conversational AI agents.
+## Getting Started
 
-## 🚀 Quick Start
+First, run the development server:
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
 npm run dev
-
-# Build for production
-npm run build
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-## 🐳 Docker
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-```bash
-# Build and run
-docker build -t orrava-app .
-docker run -p 80:80 orrava-app
-```
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-## 📁 Structure
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-```
-src/
-├── components/     # React components
-├── pages/         # Page components
-├── lib/           # Constants and config
-└── utils/         # Helper functions
-```
+## Learn More
 
-## 🔧 Configuration
+To learn more about Next.js, take a look at the following resources:
 
-The chat widget connects to n8n webhook:
-`https://n8n.orrava.in/webhook/0d9e1c2b-c7ed-4561-b479-165a6496d63f`
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-Built with React 18, Vite, and Tailwind CSS.
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
