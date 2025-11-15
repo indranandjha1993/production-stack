@@ -312,30 +312,6 @@ export default function OrravaAgent() {
         )}
       </div>
 
-      {/* Enhanced Transcript */}
-      {isConnected && transcript.length > 0 && (
-        <div className="w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-xl border border-gray-200/50">
-          <div className="max-h-40 overflow-y-auto space-y-3">
-            {transcript.slice(-4).map((msg, i) => (
-              <div key={i} className={`animate-in slide-in-from-left-2 ${
-                msg.role === 'user' ? 'text-right' : 'text-left'
-              }`}>
-                <div className={`inline-block max-w-[85%] px-4 py-2 rounded-2xl text-sm ${
-                  msg.role === 'user' 
-                    ? 'bg-blue-500 text-white rounded-br-md' 
-                    : 'bg-gray-100 text-gray-800 rounded-bl-md'
-                }`}>
-                  <div className="text-xs opacity-70 mb-1">
-                    {msg.role === 'user' ? 'You' : 'Orrava'}
-                  </div>
-                  {msg.text}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 max-w-sm text-center">
