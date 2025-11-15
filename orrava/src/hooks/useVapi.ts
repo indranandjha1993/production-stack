@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 // Global state management for VAPI
 let globalVapiInstance: any = null;
 let globalVapiPromise: Promise<any> | null = null;
+let isInitializing = false;
 
 // Global state that all components can subscribe to
 const globalState = {
@@ -28,14 +29,30 @@ export function useVapi() {
     globalState.listeners.add(rerender);
     
     const initVapi = async () => {
+      // Early return if already initialized
       if (globalVapiInstance) return;
+      
+      // Wait for existing initialization promise
       if (globalVapiPromise) {
         await globalVapiPromise;
         return;
       }
 
-      try {
-        globalVapiPromise = (async () => {
+      // Create the promise immediately to prevent race conditions
+      // This ensures only one import happens even with concurrent calls
+      globalVapiPromise = (async () => {
+        // Double-check after promise creation
+        if (globalVapiInstance) return globalVapiInstance;
+        
+        if (isInitializing) {
+          // Wait for the other initialization to complete
+          await new Promise(resolve => setTimeout(resolve, 50));
+          if (globalVapiInstance) return globalVapiInstance;
+        }
+
+        isInitializing = true;
+
+        try {
           const { default: Vapi } = await import('@vapi-ai/web');
           const vapiInstance = new Vapi(process.env.NEXT_PUBLIC_VAPI_API_KEY!);
           
@@ -83,16 +100,22 @@ export function useVapi() {
           });
 
           globalVapiInstance = vapiInstance;
+          isInitializing = false;
           return vapiInstance;
-        })();
+        } catch (err) {
+          isInitializing = false;
+          globalVapiPromise = null;
+          throw err;
+        }
+      })();
 
+      try {
         await globalVapiPromise;
       } catch (err) {
         updateGlobalState({
           error: 'Failed to initialize voice system',
           isConnecting: false
         });
-        globalVapiPromise = null;
       }
     };
 
@@ -143,3 +166,5 @@ export function useVapi() {
     error: globalState.error
   };
 }
+
+
