@@ -198,7 +198,10 @@ export default function Home() {
                   
                   {/* Row 1 */}
                   <div className="flex justify-center space-x-4">
-                    <div className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full px-6 py-3 hover:bg-white/80 hover:scale-105 transition-all duration-300">
+                    <button
+                      onClick={() => (window as any).Chatbot?.open?.()}
+                      className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full px-6 py-3 hover:bg-white/80 hover:scale-105 transition-all duration-300 cursor-pointer"
+                    >
                       <div className="flex items-center space-x-3">
                         <div className="w-5 h-5 bg-gradient-to-br from-blue-500 to-purple-500 rounded-md flex items-center justify-center">
                           <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -207,8 +210,8 @@ export default function Home() {
                         </div>
                         <span className="text-sm font-medium text-gray-700">Web Chat</span>
                       </div>
-                    </div>
-                    
+                    </button>
+
                     <div className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full px-6 py-3 hover:bg-white/80 hover:scale-105 transition-all duration-300">
                       <div className="flex items-center space-x-3">
                         <div className="w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-500 rounded-md flex items-center justify-center">
@@ -223,7 +226,12 @@ export default function Home() {
 
                   {/* Row 2 */}
                   <div className="flex justify-center space-x-4">
-                    <div className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full px-6 py-3 hover:bg-white/80 hover:scale-105 transition-all duration-300">
+                    <a
+                      href="https://t.me/orrava_bot"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full px-6 py-3 hover:bg-white/80 hover:scale-105 transition-all duration-300 cursor-pointer"
+                    >
                       <div className="flex items-center space-x-3">
                         <div className="w-5 h-5 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-md flex items-center justify-center">
                           <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -232,8 +240,8 @@ export default function Home() {
                         </div>
                         <span className="text-sm font-medium text-gray-700">Telegram</span>
                       </div>
-                    </div>
-                    
+                    </a>
+
                     <div className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full px-6 py-3 hover:bg-white/80 hover:scale-105 transition-all duration-300">
                       <div className="flex items-center space-x-3">
                         <div className="w-5 h-5 bg-gradient-to-br from-orange-500 to-red-500 rounded-md flex items-center justify-center">
