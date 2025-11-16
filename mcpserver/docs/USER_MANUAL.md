@@ -4,11 +4,14 @@ Complete guide for using the MCP Conversation Logger in your AI applications.
 
 ## 🎯 Overview
 
-The MCP Conversation Logger automatically tracks and stores conversations between users and AI agents, providing:
-- **Persistent conversation history**
-- **User session management**
-- **Message threading and context**
-- **Metadata tracking**
+The MCP Conversation Logger is a **FastMCP 2.0+** server that automatically tracks and stores conversations between users and AI agents, providing:
+- **Persistent conversation history** - Never lose chat context
+- **User session management** - Track multiple conversations per user
+- **Message threading and context** - Maintain conversation flow
+- **Metadata tracking** - Attach custom data to conversations and messages
+- **Real-time progress reporting** - Monitor long-running operations
+- **Structured logging** - Debug with rich contextual data
+- **Input validation** - Automatic parameter validation with helpful errors
 
 ## 🚀 Getting Started
 
@@ -82,11 +85,13 @@ Use any MCP-compatible client with:
 ### 2. log_conversation_turn
 **Purpose**: Log a complete user-assistant interaction
 
+**Features**: ✨ **Real-time progress reporting** for monitoring
+
 **Parameters**:
 - `conversation_id` (required): Conversation UUID
-- `user_message` (required): User's message
-- `assistant_response` (required): Assistant's response
-- `metadata` (optional): Additional context
+- `user_message` (required): User's message (min 1 character)
+- `assistant_response` (required): Assistant's response (min 1 character)
+- `metadata` (optional): Additional context (model info, tokens, latency)
 
 **Example**:
 ```json
@@ -106,18 +111,22 @@ Use any MCP-compatible client with:
 
 **Parameters**:
 - `conversation_id` (required): Conversation UUID
-- `limit` (optional): Max messages to return (default: 50)
+- `limit` (optional): Max messages to return (1-500, default: 50)
 
 **Returns**: Conversation details with message array
+
+**Note**: Results are paginated for performance
 
 ### 4. get_user_conversations
 **Purpose**: Get all conversations for a user
 
 **Parameters**:
-- `user_id` (required): User identifier
-- `limit` (optional): Max conversations (default: 20)
+- `user_id` (required): User identifier (min 1 character)
+- `limit` (optional): Max conversations (1-100, default: 20)
 
-**Returns**: Array of user's conversations
+**Returns**: Array of user's conversations, sorted by most recent activity
+
+**Note**: Each conversation includes message count
 
 ### 5. add_system_message
 **Purpose**: Add system/admin messages
@@ -224,24 +233,30 @@ created_at      TIMESTAMPTZ
 ### Common Issues
 
 **"Not Found" Error**
-- Check endpoint URL format
-- Verify authentication header
-- Ensure server is running
+- Check endpoint URL format (must end with `/mcp`)
+- Verify authentication header format: `Bearer your-token`
+- Ensure server is running (check health endpoint)
 
 **"Database Connection Failed"**
-- Verify Supabase credentials
-- Check network connectivity
-- Confirm tables exist
+- Verify Supabase credentials in `.env`
+- Check network connectivity to Supabase
+- Confirm tables exist in database
 
 **"Unauthorized" Error**
-- Check bearer token format
-- Verify token in environment
-- Ensure token matches server config
+- Check bearer token format: `Bearer your-token`
+- Verify token in environment matches server
+- Ensure no whitespace in token
 
 **"Tool Not Found"**
-- Check tool name spelling
-- Verify tool is enabled
-- Review available tools list
+- Check tool name spelling (case-sensitive)
+- Verify server is running properly
+- Check `/info` endpoint for available tools
+
+**"Invalid Input" / Validation Errors**
+- Check parameter constraints (min/max values)
+- Ensure required fields are provided
+- Review error message for specific requirement
+- Example: `limit` must be between 1-500 for history
 
 ### Debug Steps
 1. Check server health endpoint
@@ -253,25 +268,60 @@ created_at      TIMESTAMPTZ
 ## 📈 Best Practices
 
 ### Performance
-- Use appropriate limits for history queries
-- Include relevant metadata for filtering
+- Use appropriate limits for history queries (default 50 is optimal)
+- Paginate large result sets instead of increasing limit
+- Include relevant metadata for filtering instead of fetching all messages
 - Monitor conversation count per user
+- Cache conversation IDs to avoid repeated lookups
 
 ### Security
-- Rotate auth tokens regularly
-- Use HTTPS in production
-- Validate user inputs
-- Monitor for unusual patterns
+- Rotate auth tokens regularly (at least every 90 days)
+- Use HTTPS in production (required for sensitive data)
+- Never log auth tokens or sensitive metadata
+- Monitor for unusual patterns (excessive API calls, unauthorized access)
+- Set `MASK_ERROR_DETAILS=true` in production to hide internal errors
 
 ### Data Management
-- Set up regular backups
-- Monitor database growth
-- Archive old conversations
-- Clean up test data
+- Set up regular Supabase backups (daily recommended)
+- Monitor database growth and conversation count
+- Archive old conversations (>90 days inactive)
+- Clean up test data regularly
+- Use metadata for categorization and filtering
 
 ## 🔗 Integration Examples
 
-### Python Client
+### Python with FastMCP Client (Recommended)
+```python
+from fastmcp import Client
+
+async def create_and_log_conversation(user_id: str):
+    async with Client("https://your-domain.com/mcp") as client:
+        # Create conversation
+        result = await client.call_tool(
+            "create_conversation",
+            arguments={"user_id": user_id, "title": "Support Chat"}
+        )
+        conv_id = result["id"]
+
+        # Log interaction
+        await client.call_tool(
+            "log_conversation_turn",
+            arguments={
+                "conversation_id": conv_id,
+                "user_message": "Hello!",
+                "assistant_response": "Hi! How can I help?"
+            }
+        )
+
+        # Get history
+        history = await client.call_tool(
+            "get_conversation_history",
+            arguments={"conversation_id": conv_id}
+        )
+        return history
+```
+
+### Python with HTTP (Alternative)
 ```python
 import httpx
 
@@ -318,10 +368,21 @@ const response = await fetch('https://your-domain.com/mcp', {
 });
 ```
 
+## 🆕 What's New in FastMCP 2.0+
+
+This server has been upgraded to FastMCP 2.0+ with enhanced features:
+
+- ✨ **Real-time Progress** - Monitor `log_conversation_turn` operations
+- 🎯 **Better Validation** - Clear error messages with specific constraints
+- 📊 **Structured Logging** - Rich contextual data in server logs
+- 🔒 **Enhanced Security** - Configurable error detail masking
+- 📝 **LLM-Friendly Docs** - Comprehensive tool descriptions
+
 ## 📞 Support
 
 For issues and questions:
 1. Check this manual first
-2. Review server logs
-3. Test with health endpoints
-4. Create GitHub issue with details
+2. Review [Developer Guide](DEVELOPER_GUIDE.md) for technical details
+3. Review server logs: `make logs-mcp`
+4. Test with health endpoints: `curl http://localhost:8000/health`
+5. Create GitHub issue with error logs and reproduction steps
