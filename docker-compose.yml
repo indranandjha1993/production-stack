@@ -565,6 +565,54 @@ services:
     depends_on:
       - n8n-postgres
 
+  # =============================================================================
+  # MCP SERVER - MODEL CONTEXT PROTOCOL
+  # =============================================================================
+  mcpserver:
+    build:
+      context: ./mcpserver
+      dockerfile: Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME}_mcpserver
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.2'
+        reservations:
+          memory: 256M
+          cpus: '0.1'
+    environment:
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN}
+      - MCP_PORT=${MCP_PORT:-8000}
+      - MCP_HOST=0.0.0.0
+      - MCP_LOG_LEVEL=${MCP_LOG_LEVEL:-info}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - DATABASE_POOL_SIZE=${DATABASE_POOL_SIZE:-10}
+      - DATABASE_TIMEOUT=${DATABASE_TIMEOUT:-30}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DOMAIN_NAME=${DOMAIN_NAME}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mcpserver.rule=Host(`${MCP_SUBDOMAIN:-mcp}.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.mcpserver.entrypoints=websecure"
+      - "traefik.http.routers.mcpserver.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.mcpserver.middlewares=secure-headers@file,compression@file"
+      - "traefik.http.services.mcpserver.loadbalancer.server.port=${MCP_PORT:-8000}"
+    networks:
+      - internal-network
+      - traefik-network
+    volumes:
+      - mcp_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-H", "Authorization: Bearer ${MCP_AUTH_TOKEN}", "http://localhost:${MCP_PORT:-8000}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
 
 
 
@@ -590,6 +638,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_open_webui_data
   pgadmin_data:
     name: ${COMPOSE_PROJECT_NAME}_pgadmin_data
+  mcp_data:
+    name: ${COMPOSE_PROJECT_NAME}_mcp_data
 
 # =============================================================================
 # NETWORKS

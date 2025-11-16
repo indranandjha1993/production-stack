@@ -316,6 +316,11 @@ restart-pgadmin: ## 🔄 Restart PgAdmin web client [PULL=true for latest images
 	@docker compose up -d --force-recreate pgadmin
 	@echo "$(GREEN)✅ PgAdmin restarted!$(RESET)"
 
+restart-mcp: ## 🔄 Restart MCP server [PULL=true for latest images]
+	@echo "$(YELLOW)🔄 Restarting MCP server...$(RESET)"
+	@docker compose up -d --build --force-recreate mcpserver
+	@echo "$(GREEN)✅ MCP server restarted!$(RESET)"
+
 # =============================================================================
 # DEVELOPMENT
 # =============================================================================
@@ -324,6 +329,12 @@ shell-n8n: ## 🔧 Open shell in n8n container
 
 shell-postgres: ## 🔧 Open PostgreSQL shell
 	@docker compose exec n8n-postgres psql -U n8n_user -d n8n_db
+
+shell-mcp: ## 🔧 Open shell in MCP server container
+	@docker compose exec mcpserver /bin/bash
+
+logs-mcp: ## 📊 Show MCP server logs
+	@docker compose logs -f mcpserver
 
 
 
