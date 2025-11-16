@@ -68,7 +68,6 @@ http:
       headers:
         accessControlAllowOriginList:
           - "https://orrava.in"
-          - "https://crm.orrava.in"
         accessControlAllowMethods:
           - GET
           - POST

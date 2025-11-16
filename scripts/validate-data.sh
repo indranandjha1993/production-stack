@@ -63,9 +63,6 @@ echo -e "\n${BLUE}📊 Checking Data Volumes...${NC}"
 check_volume "${PROJECT_NAME}_n8n_data" "N8N Application Data"
 check_volume "${PROJECT_NAME}_n8n_postgres_data" "N8N Database Data"
 check_volume "${PROJECT_NAME}_n8n_redis_data" "N8N Redis Data"
-check_volume "${PROJECT_NAME}_twenty_data" "Twenty CRM Data"
-check_volume "${PROJECT_NAME}_twenty_postgres_data" "Twenty Database Data"
-check_volume "${PROJECT_NAME}_twenty_redis_data" "Twenty Redis Data"
 check_volume "${PROJECT_NAME}_minio_data" "MinIO Storage Data"
 check_volume "${PROJECT_NAME}_ollama_data" "Ollama AI Models"
 check_volume "${PROJECT_NAME}_open_webui_data" "Open WebUI Data"
@@ -76,7 +73,6 @@ check_volume "${PROJECT_NAME}_prometheus_data" "Prometheus Data"
 echo -e "\n${BLUE}🐳 Checking Container Data Directories...${NC}"
 
 check_container_data "${PROJECT_NAME}_n8n_main" "/home/node/.n8n" "N8N Configuration"
-check_container_data "${PROJECT_NAME}_twenty_crm" "/app/packages/twenty-server/uploads" "Twenty Uploads"
 check_container_data "${PROJECT_NAME}_minio" "/data" "MinIO Data"
 check_container_data "${PROJECT_NAME}_ollama" "/root/.ollama" "Ollama Models"
 check_container_data "${PROJECT_NAME}_open_webui" "/app/backend/data" "Open WebUI Data"
@@ -95,17 +91,7 @@ else
     echo -e "${YELLOW}⚠️  N8N Database container not running${NC}"
 fi
 
-# Twenty Database
-if docker ps -q -f name="${PROJECT_NAME}_twenty_postgres" | grep -q .; then
-    if docker exec "${PROJECT_NAME}_twenty_postgres" pg_isready -U twenty_user >/dev/null 2>&1; then
-        echo -e "${GREEN}✅ Twenty Database is accessible${NC}"
-    else
-        echo -e "${RED}❌ Twenty Database connection failed${NC}"
-    fi
-else
-    echo -e "${YELLOW}⚠️  Twenty Database container not running${NC}"
-fi
-
+# Redis Connectivity Check
 # Check Redis connectivity
 echo -e "\n${BLUE}🔴 Checking Redis Connectivity...${NC}"
 
@@ -118,17 +104,6 @@ if docker ps -q -f name="${PROJECT_NAME}_n8n_redis" | grep -q .; then
     fi
 else
     echo -e "${YELLOW}⚠️  N8N Redis container not running${NC}"
-fi
-
-# Twenty Redis
-if docker ps -q -f name="${PROJECT_NAME}_twenty_redis" | grep -q .; then
-    if docker exec "${PROJECT_NAME}_twenty_redis" redis-cli ping >/dev/null 2>&1; then
-        echo -e "${GREEN}✅ Twenty Redis is accessible${NC}"
-    else
-        echo -e "${RED}❌ Twenty Redis connection failed${NC}"
-    fi
-else
-    echo -e "${YELLOW}⚠️  Twenty Redis container not running${NC}"
 fi
 
 # Check service health

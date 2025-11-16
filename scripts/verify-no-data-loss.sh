@@ -22,9 +22,6 @@ declare -A CRITICAL_VOLUMES=(
     ["n8n_data"]="/home/node/.n8n"
     ["n8n_postgres_data"]="/var/lib/postgresql/data"
     ["n8n_redis_data"]="/data"
-    ["twenty_data"]="/app/packages/twenty-server/uploads"
-    ["twenty_postgres_data"]="/var/lib/postgresql/data"
-    ["twenty_redis_data"]="/data"
     ["minio_data"]="/data"
     ["ollama_data"]="/root/.ollama"
     ["open_webui_data"]="/app/backend/data"
@@ -64,7 +61,7 @@ done
 echo -e "\n${YELLOW}🔧 Verifying Build Context Paths...${NC}"
 
 # Check that all Dockerfiles exist
-services_with_dockerfiles=("traefik" "postgres" "redis" "n8n" "twenty" "minio" "ollama" "open-webui")
+services_with_dockerfiles=("traefik" "postgres" "redis" "n8n" "minio" "ollama" "open-webui")
 
 for service in "${services_with_dockerfiles[@]}"; do
     if [ -f "/root/app/production-stack/${service}/Dockerfile" ]; then

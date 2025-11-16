@@ -132,20 +132,14 @@ docker compose down --timeout 30
 
 # Phase 2: Start database services for restore
 log "${BLUE}📊 Phase 2: Database restore...${NC}"
-docker compose up -d n8n-postgres twenty-postgres
+docker compose up -d n8n-postgres
 
 # Wait for databases to be ready
 wait_for_service "${COMPOSE_PROJECT_NAME}_n8n_postgres" 60
-wait_for_service "${COMPOSE_PROJECT_NAME}_twenty_postgres" 60
 
 # Verify database connections
 if ! verify_database "${COMPOSE_PROJECT_NAME}_n8n_postgres" "n8n_user" "n8n_db"; then
     log "${RED}❌ N8N database connection failed${NC}"
-    exit 1
-fi
-
-if ! verify_database "${COMPOSE_PROJECT_NAME}_twenty_postgres" "twenty_user" "twenty_db"; then
-    log "${RED}❌ Twenty database connection failed${NC}"
     exit 1
 fi
 
@@ -166,23 +160,6 @@ else
     log "${YELLOW}⚠️ N8N database backup not found${NC}"
 fi
 
-# Restore Twenty database
-if [ -f "$RESTORE_PATH/twenty_db.sql.gz" ]; then
-    log "${YELLOW}📦 Restoring Twenty database...${NC}"
-    
-    # Drop and recreate database for clean restore
-    docker exec "${COMPOSE_PROJECT_NAME}_twenty-postgres" psql -U twenty_user -d postgres -c "DROP DATABASE IF EXISTS twenty_db;"
-    docker exec "${COMPOSE_PROJECT_NAME}_twenty-postgres" psql -U twenty_user -d postgres -c "CREATE DATABASE twenty_db;"
-    
-    # Restore data
-    gunzip < "$RESTORE_PATH/twenty_db.sql.gz" | \
-        docker exec -i "${COMPOSE_PROJECT_NAME}_twenty-postgres" psql -U twenty_user -d twenty_db
-    
-    log "${GREEN}✅ Twenty database restored${NC}"
-else
-    log "${YELLOW}⚠️ Twenty database backup not found${NC}"
-fi
-
 # Phase 3: Stop databases for volume restore
 log "${BLUE}💾 Phase 3: Volume restore...${NC}"
 docker compose stop
@@ -191,12 +168,10 @@ sleep 10  # Wait for containers to fully stop
 # Restore data volumes
 volumes_to_restore=(
     "n8n_data"
-    "twenty_data" 
     "minio_data"
     "ollama_data"
     "open_webui_data"
     "n8n_redis_data"
-    "twenty_redis_data"
     "grafana_data"
     "prometheus_data"
 )
@@ -247,9 +222,7 @@ log "${BLUE}🏥 Phase 6: Health verification...${NC}"
 # Wait for critical services
 critical_services=(
     "${COMPOSE_PROJECT_NAME}_n8n_postgres"
-    "${COMPOSE_PROJECT_NAME}_twenty_postgres"
     "${COMPOSE_PROJECT_NAME}_n8n_main"
-    "${COMPOSE_PROJECT_NAME}_twenty_crm"
     "${COMPOSE_PROJECT_NAME}_traefik"
 )
 
@@ -288,7 +261,7 @@ echo -e "2. Check health: ${BLUE}make health${NC}"
 echo -e "3. Validate data: ${BLUE}make validate${NC}"
 echo -e "4. Access applications:"
 echo -e "   - N8N: ${BLUE}https://n8n.$DOMAIN_NAME${NC}"
-echo -e "   - CRM: ${BLUE}https://crm.$DOMAIN_NAME${NC}"
+echo -e "   - AI Interface: ${BLUE}https://ai.$DOMAIN_NAME${NC}"
 
 if [ $healthy_services -eq $total_services ]; then
     log "${GREEN}🎉 System fully restored and operational${NC}"

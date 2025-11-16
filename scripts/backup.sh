@@ -108,10 +108,9 @@ create_manifest() {
     "environment": "$ENVIRONMENT"
   },
   "components": {
-    "databases": ["n8n_db", "twenty_db"],
+    "databases": ["n8n_db"],
     "volumes": [
       "n8n_data", "n8n_postgres_data", "n8n_redis_data",
-      "twenty_data", "twenty_postgres_data", "twenty_redis_data", 
       "minio_data", "ollama_data", "open_webui_data",
       "grafana_data", "prometheus_data"
     ],
@@ -133,7 +132,7 @@ EOF
 log "${BLUE}🔍 System health verification...${NC}"
 backup_ready=true
 
-for service in n8n_postgres twenty_postgres; do
+for service in n8n_postgres; do
     if ! check_service_health "$service"; then
         log "${RED}❌ Critical service down: $service${NC}"
         backup_ready=false
@@ -151,12 +150,10 @@ create_manifest
 # Backup critical databases
 log "${BLUE}📊 Database backup phase...${NC}"
 backup_database "${COMPOSE_PROJECT_NAME}_n8n_postgres" "n8n_user" "n8n_db" "$BACKUP_DIR/n8n_db.sql.gz"
-backup_database "${COMPOSE_PROJECT_NAME}_twenty_postgres" "twenty_user" "twenty_db" "$BACKUP_DIR/twenty_db.sql.gz"
 
 # Backup application data
 log "${BLUE}💾 Application data backup...${NC}"
 backup_volume "${COMPOSE_PROJECT_NAME}_n8n_data" "$BACKUP_DIR/n8n_data.tar.gz" "N8N Data"
-backup_volume "${COMPOSE_PROJECT_NAME}_twenty_data" "$BACKUP_DIR/twenty_data.tar.gz" "Twenty Data"
 backup_volume "${COMPOSE_PROJECT_NAME}_minio_data" "$BACKUP_DIR/minio_data.tar.gz" "Storage Data"
 backup_volume "${COMPOSE_PROJECT_NAME}_ollama_data" "$BACKUP_DIR/ollama_data.tar.gz" "AI Models"
 backup_volume "${COMPOSE_PROJECT_NAME}_open_webui_data" "$BACKUP_DIR/open_webui_data.tar.gz" "WebUI Data"
@@ -164,7 +161,6 @@ backup_volume "${COMPOSE_PROJECT_NAME}_open_webui_data" "$BACKUP_DIR/open_webui_
 # Backup cache and session data
 log "${BLUE}🔴 Cache backup...${NC}"
 backup_volume "${COMPOSE_PROJECT_NAME}_n8n_redis_data" "$BACKUP_DIR/n8n_redis_data.tar.gz" "N8N Cache"
-backup_volume "${COMPOSE_PROJECT_NAME}_twenty_redis_data" "$BACKUP_DIR/twenty_redis_data.tar.gz" "Twenty Cache"
 
 # Backup monitoring data
 log "${BLUE}📈 Monitoring backup...${NC}"
@@ -180,7 +176,6 @@ tar czf "$BACKUP_DIR/system_config.tar.gz" \
     Makefile \
     traefik/ \
     n8n/ \
-    twenty/ \
     postgres/ \
     redis/ \
     minio/ \
@@ -207,7 +202,7 @@ cd "$PROJECT_DIR" && docker compose down
 
 # Restore databases
 echo "📊 Restoring databases..."
-docker compose up -d n8n-postgres twenty-postgres
+docker compose up -d n8n-postgres
 sleep 15
 
 if [ -f "$BACKUP_DIR/n8n_db.sql.gz" ]; then
@@ -216,14 +211,8 @@ if [ -f "$BACKUP_DIR/n8n_db.sql.gz" ]; then
         docker exec -i production-stack_n8n-postgres psql -U n8n_user -d n8n_db
 fi
 
-if [ -f "$BACKUP_DIR/twenty_db.sql.gz" ]; then
-    echo "Restoring Twenty database..."
-    gunzip < "$BACKUP_DIR/twenty_db.sql.gz" | \
-        docker exec -i production-stack_twenty-postgres psql -U twenty_user -d twenty_db
-fi
-
 # Stop databases for volume restore
-docker compose stop n8n-postgres twenty-postgres
+docker compose stop n8n-postgres
 
 # Restore volumes
 echo "💾 Restoring volumes..."

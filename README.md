@@ -1,6 +1,6 @@
 # Enterprise Production Stack
 
-**Complete business automation platform** combining CRM, workflow automation, AI capabilities, and infrastructure management with enterprise-grade security and monitoring.
+**Complete business automation platform** combining workflow automation, AI capabilities, and infrastructure management with enterprise-grade security and monitoring.
 
 ## 🏗️ Architecture Overview
 
@@ -13,30 +13,30 @@
         ┌───────────────────┬───────────┼───────────┬───────────────────┐
         │                   │           │           │                   │
 ┌───────▼────────┐ ┌────────▼────────┐ │  ┌────────▼────────┐ ┌────────▼────────┐
-│   TWENTY CRM   │ │   N8N WORKFLOW  │ │  │   AI PLATFORM   │ │  INFRASTRUCTURE │
+│   ORRAVA WEB   │ │   N8N WORKFLOW  │ │  │   AI PLATFORM   │ │  INFRASTRUCTURE │
 │                │ │   AUTOMATION    │ │  │                 │ │                 │
-│ • Web UI       │ │ • Web UI        │ │  │ • Open WebUI    │ │ • MinIO Storage │
-│ • API Server   │ │ • API Server    │ │  │ • Ollama AI     │ │ • Prometheus    │
-│ • Queue Worker │ │ • Queue Workers │ │  │ • Chat Interface│ │ • Monitoring    │
-│ • PostgreSQL   │ │ • PostgreSQL    │ │  │ • Model Mgmt    │ │ • Orrava Proxy  │
-│ • Redis Cache  │ │ • Redis Queue   │ │  └─────────────────┘ │ • Health Checks │
+│ • Next.js UI   │ │ • Web UI        │ │  │ • Open WebUI    │ │ • MinIO Storage │
+│ • Agent Portal │ │ • API Server    │ │  │ • Ollama AI     │ │ • Prometheus    │
+│ • Voice/Chat   │ │ • Queue Workers │ │  │ • Chat Interface│ │ • Monitoring    │
+│ • Telegram Bot │ │ • PostgreSQL    │ │  │ • Model Mgmt    │ │ • PgAdmin       │
+│ • VAPI Voice   │ │ • Redis Queue   │ │  └─────────────────┘ │ • Health Checks │
 └────────────────┘ └─────────────────┘                       └─────────────────┘
 ```
 
 ## 🚀 Complete Service Stack
 
 ### **Core Business Applications**
-- **Twenty CRM** - Modern customer relationship management
 - **n8n Automation** - Workflow automation and integration platform
 - **Open WebUI + Ollama** - AI chat interface with local LLM models
+- **Orrava Platform** - Custom AI agent platform with voice/chat capabilities
 
 ### **Infrastructure Services**
 - **Traefik** - Reverse proxy with automatic SSL/TLS
-- **PostgreSQL** - Primary databases (2 instances)
-- **Redis** - Caching and queue management (2 instances)
+- **PostgreSQL** - Primary database for n8n
+- **Redis** - Caching and queue management for n8n
 - **MinIO** - S3-compatible object storage
 - **Prometheus** - Metrics collection and monitoring
-- **Orrava** - Custom proxy service
+- **Grafana** - Monitoring dashboards and visualization
 
 ### **Custom Docker Images**
 All services now use **custom-built Docker images** with enhanced functionality:
@@ -44,7 +44,6 @@ All services now use **custom-built Docker images** with enhanced functionality:
 | Service | Custom Features | Image Size |
 |---------|----------------|------------|
 | **N8N** | Python packages (pandas, numpy, requests, etc.) | 1.32GB |
-| **Twenty CRM** | Sharp, AWS SDK, enhanced tools | 1.51GB |
 | **Ollama** | HuggingFace Hub, Transformers, AI tools | 3.79GB |
 | **Open WebUI** | LangChain, ChromaDB, ML libraries | 5.33GB |
 | **PostgreSQL** | Enhanced monitoring, backup tools | 309MB |
@@ -55,13 +54,12 @@ All services now use **custom-built Docker images** with enhanced functionality:
 ### **Resource Allocation**
 | Service | Memory Limit | CPU Limit | Status |
 |---------|-------------|-----------|---------|
-| Twenty CRM | 1.5GB | 1.0 CPU | ✅ Healthy |
-| Open WebUI | 1GB | 0.2 CPU | ✅ Healthy |
-| n8n Main | 800MB | 0.4 CPU | ✅ Healthy |
-| n8n Workers | 200MB each | 0.1 CPU | ✅ Running |
+| Open WebUI | 1.5GB | 0.2 CPU | ✅ Healthy |
+| n8n Main | 1.5GB | 0.4 CPU | ✅ Healthy |
+| n8n Workers | 800MB each | 0.2 CPU | ✅ Running |
 | Ollama AI | 3GB | 0.6 CPU | ✅ Healthy |
 | Cadvisor | 256MB | 0.3 CPU | ✅ Optimized |
-| PostgreSQL | 512MB each | 0.25 CPU | ✅ Healthy |
+| PostgreSQL | 300MB | 0.15 CPU | ✅ Healthy |
 
 ## ⚡ Quick Start
 
@@ -163,10 +161,8 @@ make secrets         # Secret exposure check
 
 **🔍 Development & Debugging**
 ```bash
-make shell-twenty    # Access Twenty CRM container
 make shell-n8n       # Access n8n container
 make shell-postgres  # PostgreSQL shell access
-make logs-twenty     # Twenty CRM specific logs
 make logs-n8n        # n8n specific logs
 make logs-traefik    # Traefik access logs
 ```
@@ -178,7 +174,6 @@ After deployment, access your services at:
 | Service | URL | Credentials |
 |---------|-----|-------------|
 | **Traefik Dashboard** | `https://traefik.orrava.in` | admin/secret |
-| **Twenty CRM** | `https://crm.orrava.in` | Setup required |
 | **n8n Automation** | `https://n8n.orrava.in` | Setup required |
 | **AI Interface** | `https://ai.orrava.in` | Open access |
 | **MinIO Console** | `https://storage-console.orrava.in` | admin/SecureMinIO2025 |
@@ -200,7 +195,7 @@ REDIS_PASSWORD=SecurePass2025
 N8N_ENCRYPTION_KEY=<64-char-hex>
 N8N_JWT_SECRET=<64-char-hex>
 
-# Twenty CRM Security Keys
+# Orrava Platform Keys
 APP_SECRET=<64-char-hex>
 ACCESS_TOKEN_SECRET=<64-char-hex>
 LOGIN_TOKEN_SECRET=<64-char-hex>
@@ -215,13 +210,13 @@ TRAEFIK_VERSION=v3.1
 POSTGRES_VERSION=16-alpine
 REDIS_VERSION=7-alpine
 MINIO_VERSION=latest
-TWENTY_VERSION=latest
+ORRAVA_VERSION=latest
 ```
 
 ### **Service Customization**
-- **Subdomains**: `N8N_SUBDOMAIN`, `TWENTY_SUBDOMAIN`, `TRAEFIK_SUBDOMAIN`
+- **Subdomains**: `N8N_SUBDOMAIN`, `TRAEFIK_SUBDOMAIN`
 - **Features**: `IS_SIGN_UP_DISABLED`, `SUPPORT_CHAT_ENABLED`, `TELEMETRY_ENABLED`
-- **Workers**: `N8N_WORKER_REPLICAS` (default: 2), `TWENTY_WORKER_REPLICAS` (default: 1)
+- **Workers**: `N8N_WORKER_REPLICAS` (default: 2)
 
 ## 🛡️ Security Architecture
 
@@ -286,9 +281,6 @@ docker builder prune
 ```bash
 # Scale n8n workers
 N8N_WORKER_REPLICAS=4 make deploy
-
-# Scale twenty workers
-TWENTY_WORKER_REPLICAS=2 make deploy
 
 # Increase memory limits
 # Edit docker-compose.yml memory limits
@@ -368,7 +360,6 @@ docker inspect production-stack_service_name
 make shell-postgres
 # Verify connections
 docker logs production-stack_n8n_postgres
-docker logs production-stack_twenty_postgres
 ```
 
 ## 📋 System Requirements
@@ -438,4 +429,4 @@ make resources       # Resource analysis
 
 ---
 
-**Enterprise Production Stack** - Built for scale, security, and reliability. Perfect for businesses requiring comprehensive automation, CRM, and AI capabilities with professional-grade infrastructure management and custom-enhanced Docker images.
+**Enterprise Production Stack** - Built for scale, security, and reliability. Perfect for businesses requiring comprehensive automation and AI capabilities with professional-grade infrastructure management and custom-enhanced Docker images.

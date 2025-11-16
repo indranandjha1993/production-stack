@@ -9,16 +9,6 @@
       "Username": "n8n_user",
       "SSLMode": "prefer",
       "PassFile": "/tmp/pgpassfile"
-    },
-    "2": {
-      "Name": "Twenty CRM Database",
-      "Group": "Production",
-      "Host": "twenty-postgres",
-      "Port": 5432,
-      "MaintenanceDB": "twenty_db",
-      "Username": "twenty_user",
-      "SSLMode": "prefer",
-      "PassFile": "/tmp/pgpassfile"
     }
   }
 }

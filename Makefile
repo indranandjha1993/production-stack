@@ -49,7 +49,6 @@ help: ## Show this help message
 	@echo "$(YELLOW)Examples:$(RESET)"
 	@echo "  make deploy                    # Deploy all services"
 	@echo "  make restart-n8n PULL=true    # Restart n8n with latest images"
-	@echo "  make restart-crm PULL=true    # Restart CRM with latest images"
 
 info: ## 📊 Show system information
 	@echo "$(CYAN)=== SYSTEM INFO ===$(RESET)"
@@ -138,9 +137,6 @@ logs-error: ## 📊 Show error logs only
 
 logs-n8n: ## 📊 Show n8n logs
 	@docker compose logs -f n8n
-
-logs-twenty: ## 📊 Show Twenty CRM logs
-	@docker compose logs -f twenty
 
 logs-traefik: ## 📊 Show Traefik logs
 	@docker compose logs -f traefik
@@ -250,15 +246,6 @@ restart-n8n: ## 🔄 Restart n8n stack (main + workers) [PULL=true for latest im
 	@docker compose up -d --force-recreate n8n n8n-worker
 	@echo "$(GREEN)✅ n8n stack restarted!$(RESET)"
 
-restart-crm: ## 🔄 Restart Twenty CRM stack (main + workers) [PULL=true for latest images]
-	@echo "$(YELLOW)🔄 Restarting Twenty CRM stack...$(RESET)"
-	@if [ "$(PULL)" = "true" ]; then \
-		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull twenty twenty-worker; \
-	fi
-	@docker compose up -d --force-recreate twenty twenty-worker
-	@echo "$(GREEN)✅ Twenty CRM stack restarted!$(RESET)"
-
 restart-n8n-db: ## 🔄 Restart n8n PostgreSQL [PULL=true for latest images]
 	@echo "$(YELLOW)🔄 Restarting n8n PostgreSQL...$(RESET)"
 	@if [ "$(PULL)" = "true" ]; then \
@@ -267,15 +254,6 @@ restart-n8n-db: ## 🔄 Restart n8n PostgreSQL [PULL=true for latest images]
 	fi
 	@docker compose up -d --force-recreate n8n-postgres
 	@echo "$(GREEN)✅ n8n PostgreSQL restarted!$(RESET)"
-
-restart-crm-db: ## 🔄 Restart Twenty CRM PostgreSQL [PULL=true for latest images]
-	@echo "$(YELLOW)🔄 Restarting Twenty CRM PostgreSQL...$(RESET)"
-	@if [ "$(PULL)" = "true" ]; then \
-		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull twenty-postgres; \
-	fi
-	@docker compose up -d --force-recreate twenty-postgres
-	@echo "$(GREEN)✅ Twenty CRM PostgreSQL restarted!$(RESET)"
 
 restart-traefik: ## 🔄 Restart Traefik proxy [PULL=true for latest images]
 	@echo "$(YELLOW)🔄 Restarting Traefik...$(RESET)"
@@ -317,9 +295,9 @@ restart-redis: ## 🔄 Restart Redis instances [PULL=true for latest images]
 	@echo "$(YELLOW)🔄 Restarting Redis instances...$(RESET)"
 	@if [ "$(PULL)" = "true" ]; then \
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull n8n-redis twenty-redis; \
+		docker compose pull n8n-redis; \
 	fi
-	@docker compose up -d --force-recreate n8n-redis twenty-redis
+	@docker compose up -d --force-recreate n8n-redis
 	@echo "$(GREEN)✅ Redis instances restarted!$(RESET)"
 
 restart-orrava: ## 🔄 Restart Orrava platform [PULL=true for latest images]
@@ -344,9 +322,6 @@ restart-pgadmin: ## 🔄 Restart PgAdmin web client [PULL=true for latest images
 shell-n8n: ## 🔧 Open shell in n8n container
 	@docker compose exec n8n /bin/sh
 
-shell-twenty: ## 🔧 Open shell in Twenty CRM container
-	@docker compose exec twenty /bin/sh
-
 shell-postgres: ## 🔧 Open PostgreSQL shell
 	@docker compose exec n8n-postgres psql -U n8n_user -d n8n_db
 
@@ -368,7 +343,6 @@ network: ## 📊 Show network information
 	@echo "$(YELLOW)Service URLs:$(RESET)"
 	@echo "Traefik: https://traefik.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
 	@echo "n8n: https://n8n.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
-	@echo "Twenty CRM: https://crm.$$(grep DOMAIN_NAME .env | cut -d'=' -f2)"
 
 ports: ## 📊 Show exposed ports
 	@echo "$(CYAN)=== EXPOSED PORTS ===$(RESET)"
