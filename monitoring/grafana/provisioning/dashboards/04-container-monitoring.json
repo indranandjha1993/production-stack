@@ -1,0 +1,77 @@
+{
+  "id": null,
+  "title": "04 - Container Monitoring",
+  "tags": ["containers", "docker", "cadvisor"],
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Running Containers",
+      "type": "stat",
+      "targets": [{"expr": "count(container_last_seen{id=~\"/system.slice/docker-.*\"})", "legendFormat": "Docker Containers", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0}
+    },
+    {
+      "id": 2,
+      "title": "Total Memory Usage",
+      "type": "stat",
+      "targets": [{"expr": "sum(container_memory_usage_bytes{id=~\"/system.slice/docker-.*\"})", "legendFormat": "Total Memory", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0}
+    },
+    {
+      "id": 3,
+      "title": "Total CPU Usage",
+      "type": "stat",
+      "targets": [{"expr": "sum(rate(container_cpu_usage_seconds_total{id=~\"/system.slice/docker-.*\"}[5m])) * 100", "legendFormat": "Total CPU %", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}},
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0}
+    },
+    {
+      "id": 4,
+      "title": "System Load",
+      "type": "stat",
+      "targets": [{"expr": "node_load1", "legendFormat": "Load 1m", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0}
+    },
+    {
+      "id": 5,
+      "title": "Container Memory Usage",
+      "type": "timeseries",
+      "targets": [{"expr": "container_memory_usage_bytes{id=~\"/system.slice/docker-.*\"}", "legendFormat": "{{id}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4}
+    },
+    {
+      "id": 6,
+      "title": "Container CPU Usage",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(container_cpu_usage_seconds_total{id=~\"/system.slice/docker-.*\"}[5m]) * 100", "legendFormat": "{{id}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4}
+    },
+    {
+      "id": 7,
+      "title": "Container Memory Limits",
+      "type": "timeseries",
+      "targets": [{"expr": "container_spec_memory_limit_bytes{id=~\"/system.slice/docker-.*\"}", "legendFormat": "{{id}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12}
+    },
+    {
+      "id": 8,
+      "title": "System Network I/O",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(node_network_receive_bytes_total{device!=\"lo\"}[5m])", "legendFormat": "RX {{device}}", "refId": "A"},
+        {"expr": "rate(node_network_transmit_bytes_total{device!=\"lo\"}[5m])", "legendFormat": "TX {{device}}", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "Bps"}},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12}
+    }
+  ],
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "10s",
+  "schemaVersion": 30,
+  "version": 1
+}

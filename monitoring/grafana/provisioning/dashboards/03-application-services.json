@@ -1,0 +1,156 @@
+{
+  "id": null,
+  "title": "03 - Application Services",
+  "tags": ["applications", "services", "traefik"],
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "🌐 SERVICE STATUS",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}
+    },
+    {
+      "id": 2,
+      "title": "All Services Status",
+      "type": "stat",
+      "targets": [{"expr": "up", "legendFormat": "{{job}}", "refId": "A"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"options": {"0": {"text": "DOWN", "color": "red"}}, "type": "value"},
+            {"options": {"1": {"text": "UP", "color": "green"}}, "type": "value"}
+          ]
+        }
+      },
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 1}
+    },
+    {
+      "id": 3,
+      "title": "🚦 TRAEFIK OVERVIEW",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 7}
+    },
+    {
+      "id": 4,
+      "title": "Total Requests",
+      "type": "stat",
+      "targets": [{"expr": "sum(traefik_service_requests_total)", "legendFormat": "Total Requests", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 8}
+    },
+    {
+      "id": 5,
+      "title": "Requests/sec",
+      "type": "stat",
+      "targets": [{"expr": "sum(rate(traefik_service_requests_total[5m]))", "legendFormat": "Requests/sec", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 8}
+    },
+    {
+      "id": 6,
+      "title": "Active Services",
+      "type": "stat",
+      "targets": [{"expr": "count(count by (service) (traefik_service_requests_total))", "legendFormat": "Services", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 8}
+    },
+    {
+      "id": 7,
+      "title": "Avg Response Time",
+      "type": "stat",
+      "targets": [{"expr": "histogram_quantile(0.50, rate(traefik_service_request_duration_seconds_bucket[5m]))", "legendFormat": "50th percentile", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 8}
+    },
+    {
+      "id": 8,
+      "title": "Error Rate %",
+      "type": "stat",
+      "targets": [{"expr": "sum(rate(traefik_service_requests_total{code=~\"4..|5..\"}[5m])) / sum(rate(traefik_service_requests_total[5m])) * 100", "legendFormat": "Error Rate", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}},
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 8}
+    },
+    {
+      "id": 9,
+      "title": "Config Reloads",
+      "type": "stat",
+      "targets": [{"expr": "traefik_config_reloads_total", "legendFormat": "Reloads", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 8}
+    },
+    {
+      "id": 10,
+      "title": "📊 REQUEST ANALYTICS",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 12}
+    },
+    {
+      "id": 11,
+      "title": "Requests per Service",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(traefik_service_requests_total[5m])", "legendFormat": "{{service}}", "refId": "A"}],
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 13}
+    },
+    {
+      "id": 12,
+      "title": "Response Time Percentiles",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(traefik_service_request_duration_seconds_bucket[5m]))", "legendFormat": "50th percentile", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, rate(traefik_service_request_duration_seconds_bucket[5m]))", "legendFormat": "95th percentile", "refId": "B"},
+        {"expr": "histogram_quantile(0.99, rate(traefik_service_request_duration_seconds_bucket[5m]))", "legendFormat": "99th percentile", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 13}
+    },
+    {
+      "id": 13,
+      "title": "HTTP Status Codes",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(traefik_service_requests_total{code=~\"2..\"}[5m])", "legendFormat": "2xx Success", "refId": "A"},
+        {"expr": "rate(traefik_service_requests_total{code=~\"3..\"}[5m])", "legendFormat": "3xx Redirect", "refId": "B"},
+        {"expr": "rate(traefik_service_requests_total{code=~\"4..\"}[5m])", "legendFormat": "4xx Client Error", "refId": "C"},
+        {"expr": "rate(traefik_service_requests_total{code=~\"5..\"}[5m])", "legendFormat": "5xx Server Error", "refId": "D"}
+      ],
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 21}
+    },
+    {
+      "id": 14,
+      "title": "Request Methods",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(traefik_service_requests_total[5m])", "legendFormat": "{{method}}", "refId": "A"}],
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 21}
+    },
+    {
+      "id": 15,
+      "title": "🔍 SERVICE DETAILS",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 29}
+    },
+    {
+      "id": 16,
+      "title": "Service Response Times",
+      "type": "timeseries",
+      "targets": [{"expr": "histogram_quantile(0.95, rate(traefik_service_request_duration_seconds_bucket[5m]))", "legendFormat": "{{service}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 30}
+    },
+    {
+      "id": 17,
+      "title": "Service Error Rates",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(traefik_service_requests_total{code=~\"4..|5..\"}[5m]) / rate(traefik_service_requests_total[5m]) * 100", "legendFormat": "{{service}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 30}
+    },
+    {
+      "id": 18,
+      "title": "Entrypoint Traffic",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(traefik_entrypoint_requests_total[5m])", "legendFormat": "{{entrypoint}}", "refId": "A"}],
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 38}
+    }
+  ],
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "10s",
+  "schemaVersion": 30,
+  "version": 1
+}

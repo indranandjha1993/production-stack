@@ -1,0 +1,156 @@
+{
+  "id": null,
+  "title": "01 - System Overview",
+  "tags": ["system", "server"],
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "🖥️ SYSTEM STATS",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}
+    },
+    {
+      "id": 2,
+      "title": "CPU Usage %",
+      "type": "stat",
+      "targets": [{"expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]}}},
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1}
+    },
+    {
+      "id": 3,
+      "title": "Memory Usage %",
+      "type": "stat",
+      "targets": [{"expr": "100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]}}},
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1}
+    },
+    {
+      "id": 4,
+      "title": "Disk Usage %",
+      "type": "stat",
+      "targets": [{"expr": "100 - ((node_filesystem_avail_bytes{mountpoint=\"/\"} * 100) / node_filesystem_size_bytes{mountpoint=\"/\"})", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]}}},
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1}
+    },
+    {
+      "id": 5,
+      "title": "Load Average 1m",
+      "type": "stat",
+      "targets": [{"expr": "node_load1", "refId": "A"}],
+      "fieldConfig": {"defaults": {"decimals": 2}},
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1}
+    },
+    {
+      "id": 6,
+      "title": "Uptime",
+      "type": "stat",
+      "targets": [{"expr": "node_time_seconds - node_boot_time_seconds", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1}
+    },
+    {
+      "id": 7,
+      "title": "Network I/O",
+      "type": "stat",
+      "targets": [{"expr": "rate(node_network_receive_bytes_total{device=\"eth0\"}[5m]) + rate(node_network_transmit_bytes_total{device=\"eth0\"}[5m])", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "Bps"}},
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1}
+    },
+    {
+      "id": 8,
+      "title": "📊 PERFORMANCE TRENDS",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5}
+    },
+    {
+      "id": 9,
+      "title": "CPU Usage Over Time",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "legendFormat": "CPU Usage %", "refId": "A"},
+        {"expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"iowait\"}[5m])) * 100)", "legendFormat": "I/O Wait %", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6}
+    },
+    {
+      "id": 10,
+      "title": "Memory Usage Details",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "node_memory_MemTotal_bytes", "legendFormat": "Total Memory", "refId": "A"},
+        {"expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes", "legendFormat": "Used Memory", "refId": "B"},
+        {"expr": "node_memory_Cached_bytes", "legendFormat": "Cached", "refId": "C"},
+        {"expr": "node_memory_Buffers_bytes", "legendFormat": "Buffers", "refId": "D"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6}
+    },
+    {
+      "id": 11,
+      "title": "Disk I/O Performance",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(node_disk_read_bytes_total[5m])", "legendFormat": "Read {{device}}", "refId": "A"},
+        {"expr": "rate(node_disk_written_bytes_total[5m])", "legendFormat": "Write {{device}}", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "Bps"}},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14}
+    },
+    {
+      "id": 12,
+      "title": "Network Traffic",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(node_network_receive_bytes_total{device!=\"lo\"}[5m])", "legendFormat": "RX {{device}}", "refId": "A"},
+        {"expr": "rate(node_network_transmit_bytes_total{device!=\"lo\"}[5m])", "legendFormat": "TX {{device}}", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "Bps"}},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14}
+    },
+    {
+      "id": 13,
+      "title": "🔧 SYSTEM DETAILS",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 22}
+    },
+    {
+      "id": 14,
+      "title": "Load Averages",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "node_load1", "legendFormat": "1 minute", "refId": "A"},
+        {"expr": "node_load5", "legendFormat": "5 minutes", "refId": "B"},
+        {"expr": "node_load15", "legendFormat": "15 minutes", "refId": "C"}
+      ],
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 23}
+    },
+    {
+      "id": 15,
+      "title": "Filesystem Usage",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "node_filesystem_size_bytes{mountpoint=\"/\"}", "legendFormat": "Total Space", "refId": "A"},
+        {"expr": "node_filesystem_size_bytes{mountpoint=\"/\"} - node_filesystem_avail_bytes{mountpoint=\"/\"}", "legendFormat": "Used Space", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 23}
+    },
+    {
+      "id": 16,
+      "title": "Context Switches & Interrupts",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(node_context_switches_total[5m])", "legendFormat": "Context Switches/sec", "refId": "A"},
+        {"expr": "rate(node_intr_total[5m])", "legendFormat": "Interrupts/sec", "refId": "B"}
+      ],
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 23}
+    }
+  ],
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "5s",
+  "schemaVersion": 30,
+  "version": 1
+}
