@@ -14,7 +14,7 @@
       "id": 2,
       "title": "All Services Status",
       "type": "stat",
-      "targets": [{"expr": "up", "legendFormat": "{{job}}", "refId": "A"}],
+      "targets": [{"expr": "up{job!=\"hospitality-api\"}", "legendFormat": "{{job}}", "refId": "A"}],
       "fieldConfig": {
         "defaults": {
           "mappings": [
