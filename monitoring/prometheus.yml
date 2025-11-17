@@ -31,3 +31,15 @@ scrape_configs:
     static_configs:
       - targets: ['redis-exporter:9121']
     scrape_interval: 30s
+
+  - job_name: 'hospitality-api'
+    static_configs:
+      - targets: ['hospitality-api:8000']
+    scrape_interval: 30s
+    metrics_path: /metrics/
+
+  - job_name: 'voice-agent'
+    static_configs:
+      - targets: ['voice-agent:5000']
+    scrape_interval: 30s
+    metrics_path: /metrics
