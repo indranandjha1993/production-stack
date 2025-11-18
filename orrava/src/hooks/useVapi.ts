@@ -20,6 +20,11 @@ const updateGlobalState = (updates: Partial<typeof globalState>) => {
   globalState.listeners.forEach(listener => listener());
 };
 
+// Debug logging function
+const debugLog = (message: string, data?: any) => {
+  console.log(`[VAPI Debug] ${message}`, data || '');
+};
+
 export function useVapi() {
   const [, forceUpdate] = useState({});
   const rerender = () => forceUpdate({});
@@ -30,16 +35,19 @@ export function useVapi() {
     
     const initVapi = async () => {
       // Early return if already initialized
-      if (globalVapiInstance) return;
+      if (globalVapiInstance) {
+        debugLog('VAPI already initialized');
+        return;
+      }
       
       // Wait for existing initialization promise
       if (globalVapiPromise) {
+        debugLog('Waiting for existing initialization');
         await globalVapiPromise;
         return;
       }
 
       // Create the promise immediately to prevent race conditions
-      // This ensures only one import happens even with concurrent calls
       globalVapiPromise = (async () => {
         // Double-check after promise creation
         if (globalVapiInstance) return globalVapiInstance;
@@ -51,12 +59,34 @@ export function useVapi() {
         }
 
         isInitializing = true;
+        debugLog('Starting VAPI initialization');
 
         try {
-          const { default: Vapi } = await import('@vapi-ai/web');
-          const vapiInstance = new Vapi(process.env.NEXT_PUBLIC_VAPI_API_KEY!);
+          // Check environment variables
+          const apiKey = process.env.NEXT_PUBLIC_VAPI_API_KEY;
+          const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
           
+          if (!apiKey) {
+            throw new Error('VAPI API key is missing');
+          }
+          if (!assistantId) {
+            throw new Error('VAPI Assistant ID is missing');
+          }
+
+          debugLog('Environment check passed', { 
+            hasApiKey: !!apiKey, 
+            hasAssistantId: !!assistantId 
+          });
+
+          const { default: Vapi } = await import('@vapi-ai/web');
+          debugLog('VAPI module imported successfully');
+          
+          const vapiInstance = new Vapi(apiKey);
+          debugLog('VAPI instance created');
+          
+          // Enhanced event listeners with debugging
           vapiInstance.on('call-start', () => {
+            debugLog('Call started successfully');
             updateGlobalState({
               isConnected: true,
               isConnecting: false,
@@ -65,6 +95,7 @@ export function useVapi() {
           });
 
           vapiInstance.on('call-end', () => {
+            debugLog('Call ended');
             updateGlobalState({
               isConnected: false,
               isConnecting: false,
@@ -73,14 +104,17 @@ export function useVapi() {
           });
 
           vapiInstance.on('speech-start', () => {
+            debugLog('Speech started');
             updateGlobalState({ isSpeaking: true });
           });
 
           vapiInstance.on('speech-end', () => {
+            debugLog('Speech ended');
             updateGlobalState({ isSpeaking: false });
           });
 
           vapiInstance.on('message', (message: any) => {
+            debugLog('Message received', message);
             if (message.type === 'transcript') {
               updateGlobalState({
                 transcript: [...globalState.transcript, {
@@ -91,29 +125,55 @@ export function useVapi() {
             }
           });
 
+          // Enhanced error handling
           vapiInstance.on('error', (error: any) => {
+            debugLog('VAPI Error occurred', error);
+            
+            let errorMessage = 'Voice call failed';
+            
+            // Handle specific error types
+            if (error.message) {
+              errorMessage = error.message;
+            } else if (typeof error === 'string') {
+              errorMessage = error;
+            }
+            
+            // Check for Daily.co specific errors
+            if (errorMessage.includes('Meeting ended due to ejection')) {
+              errorMessage = 'Voice session ended unexpectedly. Please try again.';
+            } else if (errorMessage.includes('Permission denied')) {
+              errorMessage = 'Microphone permission required. Please allow access and try again.';
+            } else if (errorMessage.includes('Network')) {
+              errorMessage = 'Network connection issue. Please check your internet and try again.';
+            }
+
             updateGlobalState({
-              error: error.message || 'Voice call failed',
+              error: errorMessage,
               isConnected: false,
               isConnecting: false
             });
           });
 
+          // Additional error handling is covered by existing event listeners
+
           globalVapiInstance = vapiInstance;
           isInitializing = false;
+          debugLog('VAPI initialization completed successfully');
           return vapiInstance;
-        } catch (err) {
+        } catch (err: any) {
           isInitializing = false;
           globalVapiPromise = null;
+          debugLog('VAPI initialization failed', err);
           throw err;
         }
       })();
 
       try {
         await globalVapiPromise;
-      } catch (err) {
+      } catch (err: any) {
+        debugLog('Failed to initialize VAPI', err);
         updateGlobalState({
-          error: 'Failed to initialize voice system',
+          error: err.message || 'Failed to initialize voice system',
           isConnecting: false
         });
       }
@@ -127,19 +187,55 @@ export function useVapi() {
   }, []);
 
   const startCall = async () => {
-    if (!globalVapiInstance || globalState.isConnecting || globalState.isConnected) return;
+    if (!globalVapiInstance) {
+      debugLog('Cannot start call: VAPI not initialized');
+      updateGlobalState({
+        error: 'Voice system not ready. Please wait and try again.',
+        isConnecting: false
+      });
+      return;
+    }
+
+    if (globalState.isConnecting || globalState.isConnected) {
+      debugLog('Cannot start call: already connecting or connected');
+      return;
+    }
 
     try {
+      debugLog('Starting call...');
       updateGlobalState({
         isConnecting: true,
         transcript: [],
         error: null
       });
+
+      // Check microphone permissions first
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        debugLog('Microphone permission granted');
+      } catch (permError) {
+        debugLog('Microphone permission denied', permError);
+        throw new Error('Microphone access is required for voice calls');
+      }
       
-      await globalVapiInstance.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID);
+      const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
+      debugLog('Starting call with assistant', assistantId);
+      
+      await globalVapiInstance.start(assistantId);
+      debugLog('Call start request sent');
     } catch (err: any) {
+      debugLog('Failed to start call', err);
+      let errorMessage = err.message || 'Failed to start call';
+      
+      // Handle specific startup errors
+      if (errorMessage.includes('Permission')) {
+        errorMessage = 'Microphone permission required. Please allow access and try again.';
+      } else if (errorMessage.includes('NotFound')) {
+        errorMessage = 'No microphone found. Please check your audio device.';
+      }
+      
       updateGlobalState({
-        error: err.message || 'Failed to start call',
+        error: errorMessage,
         isConnecting: false
       });
     }
@@ -148,10 +244,17 @@ export function useVapi() {
   const endCall = () => {
     if (globalVapiInstance && (globalState.isConnected || globalState.isConnecting)) {
       try {
+        debugLog('Ending call...');
         globalVapiInstance.stop();
         updateGlobalState({ isConnecting: false });
       } catch (err) {
-        // Ignore stop errors
+        debugLog('Error ending call', err);
+        // Ignore stop errors but still update state
+        updateGlobalState({ 
+          isConnected: false, 
+          isConnecting: false,
+          isSpeaking: false 
+        });
       }
     }
   };
