@@ -1,5 +1,6 @@
 import { useVapi } from '@/hooks/useVapi';
 import { useRef } from 'react';
+import '@/types/window';
 
 export default function OrravaAgent() {
   const { startCall, endCall, isConnected, isSpeaking, transcript, error, isConnecting } = useVapi();
@@ -18,7 +19,7 @@ export default function OrravaAgent() {
   };
 
   if (typeof window !== 'undefined') {
-    (window as any).scrollToAgent = scrollToAgent;
+    window.scrollToAgent = scrollToAgent;
   }
 
   const getAgentState = () => {

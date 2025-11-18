@@ -1,4 +1,6 @@
 import { useVapi } from '@/hooks/useVapi';
+import { getEnv } from '@/lib/env';
+import '@/types/window';
 
 interface InterfaceButtonProps {
   icon: React.ReactNode;
@@ -86,7 +88,8 @@ const APIIcon = () => (
 );
 
 export default function InterfaceButtons({ onChatOpen }: { onChatOpen: () => void }) {
-  const telegramBot = process.env.NEXT_PUBLIC_TELEGRAM_BOT || 'orrava_bot';
+  const env = getEnv();
+  const telegramBot = env.TELEGRAM_BOT || 'orrava_bot';
   const { startCall, endCall, isConnecting, isConnected } = useVapi();
   
   const handleVoiceCall = async () => {
@@ -94,8 +97,8 @@ export default function InterfaceButtons({ onChatOpen }: { onChatOpen: () => voi
       endCall();
     } else {
       // Scroll to agent first
-      if (typeof window !== 'undefined' && (window as any).scrollToAgent) {
-        (window as any).scrollToAgent();
+      if (typeof window !== 'undefined' && window.scrollToAgent) {
+        window.scrollToAgent();
       }
       await startCall();
     }
@@ -127,16 +130,32 @@ export default function InterfaceButtons({ onChatOpen }: { onChatOpen: () => voi
   };
 
   const voiceCallProps = getVoiceCallProps();
-  
+
+  // Build URLs for optional contact methods
+  const whatsappUrl = env.WHATSAPP_NUMBER
+    ? `https://wa.me/${env.WHATSAPP_NUMBER.replace(/[^0-9]/g, '')}?text=Hello%20Orrava!`
+    : undefined;
+
+  const emailUrl = env.CONTACT_EMAIL
+    ? `mailto:${env.CONTACT_EMAIL}?subject=Contact%20from%20Orrava%20Website`
+    : undefined;
+
+  const apiDocsUrl = env.API_DOCS_URL || undefined;
+
   return (
     <div className="space-y-4">
       <div className="flex justify-center space-x-3">
         <InterfaceButton icon={<ChatIcon />} label="Web Chat" onClick={onChatOpen} />
-        <InterfaceButton icon={<WhatsAppIcon />} label="WhatsApp" />
+        <InterfaceButton
+          icon={<WhatsAppIcon />}
+          label="WhatsApp"
+          href={whatsappUrl}
+          disabled={!whatsappUrl}
+        />
       </div>
       <div className="flex justify-center space-x-3">
         <InterfaceButton icon={<TelegramIcon />} label="Telegram" href={`https://t.me/${telegramBot}`} />
-        <InterfaceButton 
+        <InterfaceButton
           icon={voiceCallProps.icon}
           label={voiceCallProps.label}
           onClick={handleVoiceCall}
@@ -145,8 +164,18 @@ export default function InterfaceButtons({ onChatOpen }: { onChatOpen: () => voi
         />
       </div>
       <div className="flex justify-center space-x-3">
-        <InterfaceButton icon={<EmailIcon />} label="Email" />
-        <InterfaceButton icon={<APIIcon />} label="API" />
+        <InterfaceButton
+          icon={<EmailIcon />}
+          label="Email"
+          href={emailUrl}
+          disabled={!emailUrl}
+        />
+        <InterfaceButton
+          icon={<APIIcon />}
+          label="API"
+          href={apiDocsUrl}
+          disabled={!apiDocsUrl}
+        />
       </div>
     </div>
   );

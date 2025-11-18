@@ -1,31 +1,35 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { getEnv } from '@/lib/env';
+import type { VapiInstance, VapiState, VapiMessage, VapiError, UseVapiReturn } from '@/types/vapi';
 
 // Global state management for VAPI
-let globalVapiInstance: any = null;
-let globalVapiPromise: Promise<any> | null = null;
+let globalVapiInstance: VapiInstance | null = null;
+let globalVapiPromise: Promise<VapiInstance> | null = null;
 let isInitializing = false;
 
 // Global state that all components can subscribe to
-const globalState = {
+const globalState: VapiState = {
   isConnected: false,
   isConnecting: false,
   isSpeaking: false,
-  transcript: [] as Array<{role: string, text: string}>,
-  error: null as string | null,
+  transcript: [],
+  error: null,
   listeners: new Set<() => void>()
 };
 
-const updateGlobalState = (updates: Partial<typeof globalState>) => {
+const updateGlobalState = (updates: Partial<Omit<VapiState, 'listeners'>>) => {
   Object.assign(globalState, updates);
   globalState.listeners.forEach(listener => listener());
 };
 
-// Debug logging function
-const debugLog = (message: string, data?: any) => {
-  console.log(`[VAPI Debug] ${message}`, data || '');
+// Debug logging function - only logs in development
+const debugLog = (message: string, data?: unknown) => {
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`[VAPI Debug] ${message}`, data || '');
+  }
 };
 
-export function useVapi() {
+export function useVapi(): UseVapiReturn {
   const [, forceUpdate] = useState({});
   const rerender = () => forceUpdate({});
 
@@ -62,20 +66,14 @@ export function useVapi() {
         debugLog('Starting VAPI initialization');
 
         try {
-          // Check environment variables
-          const apiKey = process.env.NEXT_PUBLIC_VAPI_API_KEY;
-          const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
-          
-          if (!apiKey) {
-            throw new Error('VAPI API key is missing');
-          }
-          if (!assistantId) {
-            throw new Error('VAPI Assistant ID is missing');
-          }
+          // Get validated environment variables
+          const env = getEnv();
+          const apiKey = env.VAPI_API_KEY;
+          const assistantId = env.VAPI_ASSISTANT_ID;
 
-          debugLog('Environment check passed', { 
-            hasApiKey: !!apiKey, 
-            hasAssistantId: !!assistantId 
+          debugLog('Environment check passed', {
+            hasApiKey: !!apiKey,
+            hasAssistantId: !!assistantId
           });
 
           const { default: Vapi } = await import('@vapi-ai/web');
@@ -113,9 +111,9 @@ export function useVapi() {
             updateGlobalState({ isSpeaking: false });
           });
 
-          vapiInstance.on('message', (message: any) => {
+          vapiInstance.on('message', (message: VapiMessage) => {
             debugLog('Message received', message);
-            if (message.type === 'transcript') {
+            if (message.type === 'transcript' && message.role && message.transcript) {
               updateGlobalState({
                 transcript: [...globalState.transcript, {
                   role: message.role,
@@ -126,7 +124,7 @@ export function useVapi() {
           });
 
           // Enhanced error handling
-          vapiInstance.on('error', (error: any) => {
+          vapiInstance.on('error', (error: VapiError) => {
             debugLog('VAPI Error occurred', error);
             
             let errorMessage = 'Voice call failed';
@@ -160,7 +158,7 @@ export function useVapi() {
           isInitializing = false;
           debugLog('VAPI initialization completed successfully');
           return vapiInstance;
-        } catch (err: any) {
+        } catch (err) {
           isInitializing = false;
           globalVapiPromise = null;
           debugLog('VAPI initialization failed', err);
@@ -170,10 +168,10 @@ export function useVapi() {
 
       try {
         await globalVapiPromise;
-      } catch (err: any) {
+      } catch (err) {
         debugLog('Failed to initialize VAPI', err);
         updateGlobalState({
-          error: err.message || 'Failed to initialize voice system',
+          error: err instanceof Error ? err.message : 'Failed to initialize voice system',
           isConnecting: false
         });
       }
@@ -218,14 +216,15 @@ export function useVapi() {
         throw new Error('Microphone access is required for voice calls');
       }
       
-      const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
+      const env = getEnv();
+      const assistantId = env.VAPI_ASSISTANT_ID;
       debugLog('Starting call with assistant', assistantId);
       
       await globalVapiInstance.start(assistantId);
       debugLog('Call start request sent');
-    } catch (err: any) {
+    } catch (err) {
       debugLog('Failed to start call', err);
-      let errorMessage = err.message || 'Failed to start call';
+      let errorMessage = err instanceof Error ? err.message : 'Failed to start call';
       
       // Handle specific startup errors
       if (errorMessage.includes('Permission')) {
