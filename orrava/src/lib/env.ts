@@ -31,18 +31,20 @@ class EnvValidator {
       return this.config;
     }
 
-    // During SSR/build time (when window is undefined), return a placeholder config
-    // Real validation will happen in the browser
+    // During SSR/build time, use environment variables without validation
     if (typeof window === 'undefined') {
       this.config = {
-        VAPI_API_KEY: '',
-        VAPI_ASSISTANT_ID: '',
-        CHAT_WIDGET_URL: '',
-        SESSION_KEY: '',
-        CALLBACK_REGISTRY: '',
-        APP_SOURCE: 'orrava-web',
-        APP_VERSION: '1.0.0',
-        TELEGRAM_BOT: '',
+        VAPI_API_KEY: process.env.NEXT_PUBLIC_VAPI_API_KEY || '',
+        VAPI_ASSISTANT_ID: process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID || '',
+        CHAT_WIDGET_URL: process.env.NEXT_PUBLIC_CHAT_WIDGET_URL || '',
+        SESSION_KEY: process.env.NEXT_PUBLIC_SESSION_KEY || '',
+        CALLBACK_REGISTRY: process.env.NEXT_PUBLIC_CALLBACK_REGISTRY || '',
+        APP_SOURCE: process.env.NEXT_PUBLIC_APP_SOURCE || 'orrava-web',
+        APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0',
+        TELEGRAM_BOT: process.env.NEXT_PUBLIC_TELEGRAM_BOT || '',
+        WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+        CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
+        API_DOCS_URL: process.env.NEXT_PUBLIC_API_DOCS_URL,
       };
       return this.config;
     }

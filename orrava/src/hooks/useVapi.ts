@@ -71,6 +71,10 @@ export function useVapi(): UseVapiReturn {
           const apiKey = env.VAPI_API_KEY;
           const assistantId = env.VAPI_ASSISTANT_ID;
 
+          if (!apiKey || !assistantId) {
+            throw new Error('VAPI configuration missing. Please check environment variables.');
+          }
+
           debugLog('Environment check passed', {
             hasApiKey: !!apiKey,
             hasAssistantId: !!assistantId
@@ -123,32 +127,39 @@ export function useVapi(): UseVapiReturn {
             }
           });
 
-          // Enhanced error handling
+          // Enhanced error handling with retry logic
           vapiInstance.on('error', (error: VapiError) => {
             debugLog('VAPI Error occurred', error);
             
             let errorMessage = 'Voice call failed';
+            let canRetry = false;
             
-            // Handle specific error types
             if (error.message) {
               errorMessage = error.message;
             } else if (typeof error === 'string') {
               errorMessage = error;
             }
             
-            // Check for Daily.co specific errors
-            if (errorMessage.includes('Meeting ended due to ejection')) {
-              errorMessage = 'Voice session ended unexpectedly. Please try again.';
-            } else if (errorMessage.includes('Permission denied')) {
+            // Categorize errors and determine retry capability
+            if (errorMessage.includes('Permission denied') || errorMessage.includes('NotAllowed')) {
               errorMessage = 'Microphone permission required. Please allow access and try again.';
-            } else if (errorMessage.includes('Network')) {
+            } else if (errorMessage.includes('NotFound') || errorMessage.includes('No audio')) {
+              errorMessage = 'No microphone found. Please check your audio device.';
+            } else if (errorMessage.includes('Network') || errorMessage.includes('timeout')) {
               errorMessage = 'Network connection issue. Please check your internet and try again.';
+              canRetry = true;
+            } else if (errorMessage.includes('Meeting ended')) {
+              errorMessage = 'Voice session ended unexpectedly.';
+              canRetry = true;
+            } else {
+              canRetry = true;
             }
 
             updateGlobalState({
               error: errorMessage,
               isConnected: false,
-              isConnecting: false
+              isConnecting: false,
+              canRetry
             });
           });
 
@@ -258,14 +269,37 @@ export function useVapi(): UseVapiReturn {
     }
   };
 
+  const retryCall = async () => {
+    // Clear error state and retry
+    updateGlobalState({ error: null });
+    await startCall();
+  };
+
+  const cleanup = () => {
+    if (globalVapiInstance) {
+      try {
+        globalVapiInstance.removeAllListeners();
+        globalVapiInstance.stop();
+      } catch (err) {
+        debugLog('Error during cleanup', err);
+      }
+      globalVapiInstance = null;
+      globalVapiPromise = null;
+      isInitializing = false;
+    }
+  };
+
   return {
     startCall,
     endCall,
+    retryCall,
+    cleanup,
     isConnected: globalState.isConnected,
     isConnecting: globalState.isConnecting,
     isSpeaking: globalState.isSpeaking,
     transcript: globalState.transcript,
-    error: globalState.error
+    error: globalState.error,
+    canRetry: globalState.canRetry || false
   };
 }
 

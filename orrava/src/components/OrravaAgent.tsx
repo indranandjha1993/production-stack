@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import '@/types/window';
 
 export default function OrravaAgent() {
-  const { startCall, endCall, isConnected, isSpeaking, transcript, error, isConnecting } = useVapi();
+  const { startCall, endCall, retryCall, isConnected, isSpeaking, transcript, error, isConnecting, canRetry } = useVapi();
   const agentRef = useRef<HTMLDivElement>(null);
 
   const handleAgentClick = () => {
@@ -318,12 +318,22 @@ export default function OrravaAgent() {
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 max-w-sm text-center">
           <div className="text-red-600 font-medium mb-2">Connection Error</div>
           <div className="text-sm text-red-500 mb-3">{error}</div>
-          <button 
-            onClick={() => window.location.reload()} 
-            className="text-sm bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
-          >
-            Retry Connection
-          </button>
+          <div className="flex gap-2 justify-center">
+            {canRetry && (
+              <button 
+                onClick={retryCall} 
+                className="text-sm bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+              >
+                Retry
+              </button>
+            )}
+            <button 
+              onClick={() => window.location.reload()} 
+              className="text-sm bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
+            >
+              Reload Page
+            </button>
+          </div>
         </div>
       )}
     </div>

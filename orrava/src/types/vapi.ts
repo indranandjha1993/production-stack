@@ -58,15 +58,19 @@ export interface VapiState {
   isSpeaking: boolean;
   transcript: TranscriptEntry[];
   error: string | null;
+  canRetry?: boolean;
   listeners: Set<() => void>;
 }
 
 export interface UseVapiReturn {
   startCall: () => Promise<void>;
   endCall: () => void;
+  retryCall: () => Promise<void>;
+  cleanup: () => void;
   isConnected: boolean;
   isConnecting: boolean;
   isSpeaking: boolean;
   transcript: TranscriptEntry[];
   error: string | null;
+  canRetry: boolean;
 }
