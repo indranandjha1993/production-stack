@@ -31,7 +31,7 @@ export interface VapiError {
 }
 
 // VAPI SDK instance type
-// Simplified interface for the methods we use
+// Based on @vapi-ai/web v2.5.0 official API
 export type VapiInstance = {
   start(
     assistant?: string | object,
@@ -42,6 +42,9 @@ export type VapiInstance = {
     options?: object
   ): Promise<unknown>;
   stop(): void;
+  setMuted(muted: boolean): void;
+  isMuted(): boolean;
+  send(message: object): void;
   on(event: VapiEventName, handler: (...args: unknown[]) => void): void;
   off(event: VapiEventName, handler: (...args: unknown[]) => void): void;
   removeAllListeners(): void;
@@ -56,6 +59,8 @@ export interface VapiState {
   isConnected: boolean;
   isConnecting: boolean;
   isSpeaking: boolean;
+  isMuted: boolean;
+  volumeLevel: number;
   transcript: TranscriptEntry[];
   error: string | null;
   canRetry?: boolean;
@@ -66,10 +71,14 @@ export interface UseVapiReturn {
   startCall: () => Promise<void>;
   endCall: () => void;
   retryCall: () => Promise<void>;
+  toggleMute: () => void;
+  sendMessage: (message: object) => void;
   cleanup: () => void;
   isConnected: boolean;
   isConnecting: boolean;
   isSpeaking: boolean;
+  isMuted: boolean;
+  volumeLevel: number;
   transcript: TranscriptEntry[];
   error: string | null;
   canRetry: boolean;
