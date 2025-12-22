@@ -159,9 +159,17 @@ services:
       - OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=true
       - NODE_FUNCTION_ALLOW_BUILTIN=crypto,fs,path,url,querystring
       - NODE_FUNCTION_ALLOW_EXTERNAL=
-      # MinIO S3 Storage (requires n8n license)
-      # - N8N_DEFAULT_BINARY_DATA_MODE=s3
-      # - N8N_AVAILABLE_BINARY_DATA_MODES=s3
+      # n8n 2.0.0+ Security & Configuration
+      - N8N_OAUTH_CALLBACK_REQUIRE_AUTH=${N8N_OAUTH_CALLBACK_REQUIRE_AUTH:-true}
+      - N8N_SKIP_AUTH_ON_OAUTH_CALLBACK=${N8N_SKIP_AUTH_ON_OAUTH_CALLBACK:-false}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=${N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS:-true}
+      - N8N_CONFIG_FILES_MODE=${N8N_CONFIG_FILES_MODE:-restrictive}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=${N8N_BLOCK_ENV_ACCESS_IN_NODE:-true}
+      - N8N_RESTRICT_FILE_ACCESS_TO=${N8N_RESTRICT_FILE_ACCESS_TO:-/home/node/.n8n-files}
+      - NODES_EXCLUDE=${NODES_EXCLUDE}
+      # Binary data storage (filesystem mode for v2.0.0+)
+      - N8N_DEFAULT_BINARY_DATA_MODE=${N8N_DEFAULT_BINARY_DATA_MODE:-filesystem}
+      # MinIO S3 Storage
       - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER}
       - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
       - AWS_S3_BUCKET_NAME=n8n-files
@@ -193,10 +201,11 @@ services:
       timeout: 10s
       retries: 3
 
-  n8n-worker:
-    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
+  # Task runners for n8n 2.0.0+ (using main image until separate runners image is available)
+  n8n-runner:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-stable}
     restart: unless-stopped
-    command: worker
+    command: worker --concurrency=10
     environment:
       - DB_TYPE=postgresdb
       - DB_POSTGRESDB_HOST=n8n-postgres
@@ -218,9 +227,16 @@ services:
       - N8N_GIT_NODE_DISABLE_BARE_REPOS=true
       - NODE_FUNCTION_ALLOW_BUILTIN=crypto,fs,path,url,querystring
       - NODE_FUNCTION_ALLOW_EXTERNAL=
-      # MinIO S3 Storage (requires n8n license)
-      # - N8N_DEFAULT_BINARY_DATA_MODE=s3
-      # - N8N_AVAILABLE_BINARY_DATA_MODES=s3
+      # n8n 2.0.0+ Security & Configuration
+      - N8N_OAUTH_CALLBACK_REQUIRE_AUTH=${N8N_OAUTH_CALLBACK_REQUIRE_AUTH:-true}
+      - N8N_SKIP_AUTH_ON_OAUTH_CALLBACK=${N8N_SKIP_AUTH_ON_OAUTH_CALLBACK:-false}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=${N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS:-true}
+      - N8N_CONFIG_FILES_MODE=${N8N_CONFIG_FILES_MODE:-restrictive}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=${N8N_BLOCK_ENV_ACCESS_IN_NODE:-true}
+      - N8N_RESTRICT_FILE_ACCESS_TO=${N8N_RESTRICT_FILE_ACCESS_TO:-/home/node/.n8n-files}
+      - NODES_EXCLUDE=${NODES_EXCLUDE}
+      - N8N_DEFAULT_BINARY_DATA_MODE=${N8N_DEFAULT_BINARY_DATA_MODE:-filesystem}
+      # MinIO S3 Storage
       - AWS_ACCESS_KEY_ID=${MINIO_ROOT_USER}
       - AWS_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD}
       - AWS_S3_BUCKET_NAME=n8n-files

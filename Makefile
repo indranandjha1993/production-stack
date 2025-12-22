@@ -237,13 +237,13 @@ secrets: ## 🛡️ Check for exposed secrets
 # =============================================================================
 # INDIVIDUAL SERVICE RESTARTS
 # =============================================================================
-restart-n8n: ## 🔄 Restart n8n stack (main + workers) [PULL=true for latest images]
+restart-n8n: ## 🔄 Restart n8n stack (main + runner) [PULL=true for latest images]
 	@echo "$(YELLOW)🔄 Restarting n8n stack...$(RESET)"
 	@if [ "$(PULL)" = "true" ]; then \
 		echo "$(CYAN)📥 Pulling latest images...$(RESET)"; \
-		docker compose pull n8n n8n-worker; \
+		docker compose pull n8n n8n-runner; \
 	fi
-	@docker compose up -d --force-recreate n8n n8n-worker
+	@docker compose up -d --force-recreate n8n n8n-runner
 	@echo "$(GREEN)✅ n8n stack restarted!$(RESET)"
 
 restart-n8n-db: ## 🔄 Restart n8n PostgreSQL [PULL=true for latest images]
